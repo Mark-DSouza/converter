@@ -35,7 +35,7 @@ export default defineConfig({
       manifest: {
         name: "Converter",
         short_name: "Converter",
-        description: "Quick weight, height and BMI conversions.",
+        description: "Quick weight, height, BMI, distance and pace conversions.",
         start_url: BASE,
         scope: BASE,
         display: "standalone",

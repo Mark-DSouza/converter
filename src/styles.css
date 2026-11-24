@@ -98,7 +98,7 @@ body {
   padding-block-end: var(--space-8);
 }
 
-/* Card shell, used by the Weight, Height and BMI cards */
+/* Card shell, used by every card */
 .card {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
@@ -132,6 +132,19 @@ body {
   grid-template-columns: 1fr 1fr;
   gap: var(--space-2);
   min-width: 0;
+}
+
+/* A captioned side of a pair whose fields share one unit (Pace: min + sec per km) */
+.field-set {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.field-set-caption {
+  font-size: var(--text-sm);
+  font-weight: 600;
 }
 
 /* On phones a side with a field group gets its own row, so inputs stay wide. */

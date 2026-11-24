@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Quick weight, height and BMI conversions as an offline PWA",
+  "description": "Quick weight, height, BMI, distance and pace conversions as an offline PWA",
   "engines": {
     "node": ">=24 <25"
   },

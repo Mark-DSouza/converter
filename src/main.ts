@@ -1,15 +1,19 @@
 import { bmiCard } from "./bmi-card";
 import {
   feetInchesFromText,
+  formatPace,
   formatValue,
   kgToLb,
   kmToMi,
   lbToKg,
   metresToFeetInches,
   miToKm,
+  paceFromText,
+  pacePerKmToPerMi,
+  pacePerMiToPerKm,
 } from "./conversions";
 import { requireElement } from "./dom";
-import { linkMeasurementSides, singleInputSide } from "./measurement-input";
+import { linkMeasurementSides, singleInputSide, type MeasurementSide } from "./measurement-input";
 
 const input = (id: string) => requireElement(document, `#${id}`, HTMLInputElement);
 const same = (value: number) => value;
@@ -42,5 +46,28 @@ linkMeasurementSides(
 linkMeasurementSides(
   singleInputSide(input("distance-km"), same, formatValue),
   singleInputSide(input("distance-mi"), miToKm, (km) => formatValue(kmToMi(km))),
+  () => {},
+);
+
+// Pace card: shared unit seconds per km.
+const paceSide = (
+  prefix: string,
+  toSecondsPerKm: (seconds: number) => number,
+  fromSecondsPerKm: (secondsPerKm: number) => number,
+): MeasurementSide => ({
+  inputs: [input(`${prefix}-min`), input(`${prefix}-sec`)],
+  read: ([minutes, seconds]) => {
+    const pace = paceFromText(minutes ?? "", seconds ?? "");
+    return pace === null ? null : toSecondsPerKm(pace);
+  },
+  show: (secondsPerKm) => {
+    const { minutes, seconds } = formatPace(fromSecondsPerKm(secondsPerKm));
+    return [minutes, seconds];
+  },
+});
+
+linkMeasurementSides(
+  paceSide("pace-km", same, same),
+  paceSide("pace-mi", pacePerMiToPerKm, pacePerKmToPerMi),
   () => {},
 );

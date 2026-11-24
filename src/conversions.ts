@@ -20,6 +20,15 @@ export function miToKm(mi: number): number {
   return mi * KM_PER_MI;
 }
 
+/** A mile takes longer than a kilometre, so seconds per km scale up to seconds per mile. */
+export function pacePerKmToPerMi(secondsPerKm: number): number {
+  return secondsPerKm * KM_PER_MI;
+}
+
+export function pacePerMiToPerKm(secondsPerMi: number): number {
+  return secondsPerMi / KM_PER_MI;
+}
+
 /** Exact by definition (international inch, 1959). */
 const METRES_PER_INCH = 0.0254;
 const INCHES_PER_FOOT = 12;
@@ -77,6 +86,41 @@ export function feetInchesFromText(feetText: string, inchesText: string): number
   if (feet === null || inches === null) return null;
   const metres = feetInchesToMetres(feet, inches);
   return metres > 0 ? metres : null;
+}
+
+const SECONDS_PER_MINUTE = 60;
+
+/**
+ * Reads the minutes and seconds fields of a pace into total seconds (per km
+ * or per mile, whichever side was typed). Same rules as feet and inches: an
+ * empty field counts as absent, seconds of 60 or more add up, and a
+ * malformed field, both fields empty, or a zero total give null.
+ */
+export function paceFromText(minutesText: string, secondsText: string): number | null {
+  const field = (text: string) => (text.trim() === "" ? 0 : readNumber(text));
+  const minutes = field(minutesText);
+  const seconds = field(secondsText);
+  if (minutes === null || seconds === null) return null;
+  const total = minutes * SECONDS_PER_MINUTE + seconds;
+  return total > 0 ? total : null;
+}
+
+/** A pace as shown in its minutes and seconds fields. */
+export interface PaceFields {
+  minutes: string;
+  /** Always two digits, 00–59. */
+  seconds: string;
+}
+
+/**
+ * Display rule for a pace: whole seconds, the one exception to the 2 dp rule.
+ * The split happens after rounding, so 4:59.6 reads 5:00, never 4:60.
+ */
+export function formatPace(totalSeconds: number): PaceFields {
+  const rounded = Math.round(Number(totalSeconds.toPrecision(15)));
+  const minutes = Math.floor(rounded / SECONDS_PER_MINUTE);
+  const seconds = rounded - minutes * SECONDS_PER_MINUTE;
+  return { minutes: String(minutes), seconds: String(seconds).padStart(2, "0") };
 }
 
 /**
