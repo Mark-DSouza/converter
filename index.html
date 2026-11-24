@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="description" content="Quick weight, height and BMI conversions." />
+    <meta name="description" content="Quick weight, height, BMI, distance and pace conversions." />
     <title>Converter</title>
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
@@ -106,6 +106,50 @@
             <div class="field-control">
               <input id="distance-mi" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" />
               <span class="unit" aria-hidden="true">mi</span>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="card" id="pace-card" aria-labelledby="pace-title">
+        <h2 id="pace-title">Pace</h2>
+        <div class="pair pair--stack-narrow">
+          <div class="field-set" role="group" aria-labelledby="pace-km-caption">
+            <span class="field-set-caption" id="pace-km-caption">Per kilometre</span>
+            <div class="field-group">
+              <div class="field">
+                <label for="pace-km-min">Minutes</label>
+                <div class="field-control">
+                  <input id="pace-km-min" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="next" />
+                  <span class="unit" aria-hidden="true">min</span>
+                </div>
+              </div>
+              <div class="field">
+                <label for="pace-km-sec">Seconds</label>
+                <div class="field-control">
+                  <input id="pace-km-sec" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" />
+                  <span class="unit" aria-hidden="true">sec</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <span class="pair-separator" aria-hidden="true">⇄</span>
+          <div class="field-set" role="group" aria-labelledby="pace-mi-caption">
+            <span class="field-set-caption" id="pace-mi-caption">Per mile</span>
+            <div class="field-group">
+              <div class="field">
+                <label for="pace-mi-min">Minutes</label>
+                <div class="field-control">
+                  <input id="pace-mi-min" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="next" />
+                  <span class="unit" aria-hidden="true">min</span>
+                </div>
+              </div>
+              <div class="field">
+                <label for="pace-mi-sec">Seconds</label>
+                <div class="field-control">
+                  <input id="pace-mi-sec" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" />
+                  <span class="unit" aria-hidden="true">sec</span>
+                </div>
+              </div>
             </div>
           </div>
         </div>

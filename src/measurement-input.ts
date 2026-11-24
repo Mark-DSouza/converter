@@ -18,7 +18,8 @@ function rejectDisallowedCharacters(input: HTMLInputElement): void {
 
 /**
  * One side of a converter card, e.g. "kg", "lb" or "ft + in". Every side
- * converts to and from one shared unit per card (kg for weight, m for height, km for distance).
+ * converts to and from one shared unit per card (kg for weight, m for
+ * height, km for distance, seconds per km for pace).
  */
 export interface MeasurementSide {
   inputs: HTMLInputElement[];
