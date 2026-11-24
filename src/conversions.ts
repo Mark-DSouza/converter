@@ -75,34 +75,35 @@ export function parseMeasurement(text: string): number | null {
 }
 
 /**
- * Reads the feet and inches fields into metres. An empty field counts as
- * absent, so feet only or inches only is enough, and zero is fine in one
- * field. A malformed field, both fields empty, or a zero total give null.
+ * Reads a value typed across a large-unit and a small-unit field (ft + in,
+ * min + sec) as a total in the small unit. An empty field counts as absent,
+ * so either field alone is enough, zero is fine in one field, and a small
+ * unit past the large one simply adds up (5 ft 14 in, 8 min 75 s). A
+ * malformed field, both fields empty, or a zero total give null.
  */
-export function feetInchesFromText(feetText: string, inchesText: string): number | null {
+function twoFieldTotalFromText(largeText: string, smallText: string, smallPerLarge: number): number | null {
   const field = (text: string) => (text.trim() === "" ? 0 : readNumber(text));
-  const feet = field(feetText);
-  const inches = field(inchesText);
-  if (feet === null || inches === null) return null;
-  const metres = feetInchesToMetres(feet, inches);
-  return metres > 0 ? metres : null;
+  const large = field(largeText);
+  const small = field(smallText);
+  if (large === null || small === null) return null;
+  const total = large * smallPerLarge + small;
+  return total > 0 ? total : null;
+}
+
+/** Reads the feet and inches fields into metres (rules: `twoFieldTotalFromText`). */
+export function feetInchesFromText(feetText: string, inchesText: string): number | null {
+  const inches = twoFieldTotalFromText(feetText, inchesText, INCHES_PER_FOOT);
+  return inches === null ? null : inches * METRES_PER_INCH;
 }
 
 const SECONDS_PER_MINUTE = 60;
 
 /**
- * Reads the minutes and seconds fields of a pace into total seconds (per km
- * or per mile, whichever side was typed). Same rules as feet and inches: an
- * empty field counts as absent, seconds of 60 or more add up, and a
- * malformed field, both fields empty, or a zero total give null.
+ * Reads the minutes and seconds fields of a pace into total seconds, per km
+ * or per mile, whichever side was typed (rules: `twoFieldTotalFromText`).
  */
 export function paceFromText(minutesText: string, secondsText: string): number | null {
-  const field = (text: string) => (text.trim() === "" ? 0 : readNumber(text));
-  const minutes = field(minutesText);
-  const seconds = field(secondsText);
-  if (minutes === null || seconds === null) return null;
-  const total = minutes * SECONDS_PER_MINUTE + seconds;
-  return total > 0 ? total : null;
+  return twoFieldTotalFromText(minutesText, secondsText, SECONDS_PER_MINUTE);
 }
 
 /** A pace as shown in its minutes and seconds fields. */
@@ -117,22 +118,26 @@ export interface PaceFields {
  * The split happens after rounding, so 4:59.6 reads 5:00, never 4:60.
  */
 export function formatPace(totalSeconds: number): PaceFields {
-  const rounded = Math.round(Number(totalSeconds.toPrecision(15)));
+  const rounded = roundHalfUp(totalSeconds);
   const minutes = Math.floor(rounded / SECONDS_PER_MINUTE);
   const seconds = rounded - minutes * SECONDS_PER_MINUTE;
   return { minutes: String(minutes), seconds: String(seconds).padStart(2, "0") };
 }
 
 /**
- * Rounds half up to two decimals. 1.005 is stored as 1.00499999..., so the
- * scaled value is trimmed to 15 significant digits to remove that binary
- * noise before rounding.
+ * Rounds half up to a whole number. 1.005 × 100 is 100.49999..., so the value
+ * is trimmed to 15 significant digits to remove that binary noise first.
  */
-function roundToHundredths(value: number): number {
-  return Math.round(Number((value * 100).toPrecision(15))) / 100;
+function roundHalfUp(value: number): number {
+  return Math.round(Number(value.toPrecision(15)));
 }
 
-/** Display rule for every value in the app: exactly two decimal places. */
+/** Rounds half up to two decimals. */
+function roundToHundredths(value: number): number {
+  return roundHalfUp(value * 100) / 100;
+}
+
+/** Display rule for every value in the app except a pace: exactly two decimal places. */
 export function formatValue(value: number): string {
   return roundToHundredths(value).toFixed(2);
 }
