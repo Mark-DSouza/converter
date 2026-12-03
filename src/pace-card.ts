@@ -10,14 +10,17 @@ export interface PaceCard {
 export function paceCard(card: HTMLElement): PaceCard {
   const hint = requireElement(card, "[data-pace-hint]", HTMLParagraphElement);
   const result = requireElement(card, "[data-pace-result]", HTMLUListElement);
-  const finishOutput = (race: Race) => requireElement(card, `[data-finish="${race}"]`, HTMLOutputElement);
+  // Look every race's output up now, so a missing one fails at startup, not on first input.
+  const outputs = new Map<Race, HTMLOutputElement>(
+    paceReport(0).map(({ race }) => [race, requireElement(card, `[data-finish="${race}"]`, HTMLOutputElement)]),
+  );
 
   return {
     setPace(secondsPerKm) {
       hint.hidden = secondsPerKm !== null;
       result.hidden = secondsPerKm === null;
       for (const { race, seconds } of secondsPerKm === null ? [] : paceReport(secondsPerKm)) {
-        finishOutput(race).value = formatFinishTime(seconds);
+        outputs.get(race)!.value = formatFinishTime(seconds);
       }
     },
   };

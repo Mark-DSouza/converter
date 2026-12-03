@@ -13,8 +13,8 @@ import {
   pacePerMiToPerKm,
 } from "./conversions";
 import { requireElement } from "./dom";
-import { paceCard } from "./pace-card";
 import { linkMeasurementSides, singleInputSide, type MeasurementSide } from "./measurement-input";
+import { paceCard } from "./pace-card";
 
 const input = (id: string) => requireElement(document, `#${id}`, HTMLInputElement);
 const same = (value: number) => value;
