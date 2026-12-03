@@ -97,6 +97,7 @@ export function feetInchesFromText(feetText: string, inchesText: string): number
 }
 
 const SECONDS_PER_MINUTE = 60;
+const SECONDS_PER_HOUR = 3600;
 
 /**
  * Reads the minutes and seconds fields of a pace into total seconds, per km
@@ -146,8 +147,6 @@ export interface FinishTime {
 export function paceReport(secondsPerKm: number): FinishTime[] {
   return RACES.map(([race, km]) => ({ race, seconds: secondsPerKm * km }));
 }
-
-const SECONDS_PER_HOUR = 3600;
 
 /**
  * Display rule for a finish time: whole seconds, m:ss under an hour and h:mm:ss

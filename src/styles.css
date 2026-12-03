@@ -205,12 +205,13 @@ body {
   pointer-events: none;
 }
 
-/* BMI card (output only) */
+/* Prompt shown by an output until its inputs are known (BMI, finish times) */
 .card-hint {
   margin: 0;
   color: var(--color-text-muted);
 }
 
+/* BMI card (output only) */
 .bmi-result {
   display: grid;
   grid-template-columns: auto 1fr 1fr;
@@ -261,6 +262,7 @@ body {
   }
 }
 
+/* Pace card finish times, under a divider like the BMI targets */
 .pace-hint,
 .finish-times {
   margin: var(--space-4) 0 0;

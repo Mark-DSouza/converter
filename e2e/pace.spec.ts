@@ -17,7 +17,7 @@ const paceCard = (page: Page) => {
     perMi: side("Per mile"),
     hint: card.getByText("Enter a pace above."),
     finishList: card.getByRole("list", { name: "Finish times" }),
-    finish: { k5: finish("5K"), k10: finish("10K"), half: finish("Half marathon"), full: finish("Marathon") },
+    finish: { k5: finish("5K"), k10: finish("10K"), half: finish("Half marathon"), marathon: finish("Marathon") },
   };
 };
 
@@ -119,16 +119,18 @@ test("on phones the two sides stack, otherwise they sit side by side", async ({ 
   }
 });
 
-test("shows the hint until a pace is entered, and again once it is blanked", async ({ page }) => {
-  const { perKm, hint, finishList } = paceCard(page);
+test("shows the hint until a pace is entered on either side, and again once it is blanked", async ({ page }) => {
+  const { perKm, perMi, hint, finishList } = paceCard(page);
   await expect(hint).toBeVisible();
   await expect(finishList).toBeHidden();
-  await perKm.minutes.fill("5");
-  await expect(hint).toBeHidden();
-  await expect(finishList).toBeVisible();
-  await perKm.minutes.fill("");
-  await expect(hint).toBeVisible();
-  await expect(finishList).toBeHidden();
+  for (const side of [perKm, perMi]) {
+    await side.minutes.fill("5");
+    await expect(hint).toBeHidden();
+    await expect(finishList).toBeVisible();
+    await side.minutes.fill("");
+    await expect(hint).toBeVisible();
+    await expect(finishList).toBeHidden();
+  }
 });
 
 test("lists four races, each announced by its race name", async ({ page }) => {
@@ -149,7 +151,7 @@ test("finish times from a pace per kilometre", async ({ page }) => {
   await expect(finish.k5).toHaveText("25:00");
   await expect(finish.k10).toHaveText("50:00");
   await expect(finish.half).toHaveText("1:45:29");
-  await expect(finish.full).toHaveText("3:30:59");
+  await expect(finish.marathon).toHaveText("3:30:59");
 });
 
 test("finish times from a pace per mile use the full-precision pace", async ({ page }) => {
@@ -160,13 +162,13 @@ test("finish times from a pace per mile use the full-precision pace", async ({ p
   await expect(finish.k5).toHaveText("24:51");
   await expect(finish.k10).toHaveText("49:43");
   await expect(finish.half).toHaveText("1:44:53");
-  await expect(finish.full).toHaveText("3:29:45");
+  await expect(finish.marathon).toHaveText("3:29:45");
 });
 
 test("hours keep counting past 24", async ({ page }) => {
   const { perKm, finish } = paceCard(page);
   await perKm.minutes.fill("40"); // 40 min/km × 42.195 km = 28:07:48
-  await expect(finish.full).toHaveText("28:07:48");
+  await expect(finish.marathon).toHaveText("28:07:48");
 });
 
 test("filled Pace card looks right", async ({ page }) => {
