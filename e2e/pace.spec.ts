@@ -10,7 +10,15 @@ const paceCard = (page: Page) => {
     const group = card.getByRole("group", { name });
     return { group, minutes: group.getByLabel("Minutes"), seconds: group.getByLabel("Seconds") };
   };
-  return { card, perKm: side("Per kilometre"), perMi: side("Per mile") };
+  const finish = (race: string) => card.getByLabel(race, { exact: true });
+  return {
+    card,
+    perKm: side("Per kilometre"),
+    perMi: side("Per mile"),
+    hint: card.getByText("Enter a pace above."),
+    finishList: card.getByRole("list", { name: "Finish times" }),
+    finish: { k5: finish("5K"), k10: finish("10K"), half: finish("Half marathon"), full: finish("Marathon") },
+  };
 };
 
 test("comes after the Distance card", async ({ page }) => {
@@ -109,6 +117,56 @@ test("on phones the two sides stack, otherwise they sit side by side", async ({ 
   } else {
     expect(mi.x).toBeGreaterThanOrEqual(km.x + km.width);
   }
+});
+
+test("shows the hint until a pace is entered, and again once it is blanked", async ({ page }) => {
+  const { perKm, hint, finishList } = paceCard(page);
+  await expect(hint).toBeVisible();
+  await expect(finishList).toBeHidden();
+  await perKm.minutes.fill("5");
+  await expect(hint).toBeHidden();
+  await expect(finishList).toBeVisible();
+  await perKm.minutes.fill("");
+  await expect(hint).toBeVisible();
+  await expect(finishList).toBeHidden();
+});
+
+test("lists four races, each announced by its race name", async ({ page }) => {
+  const { perKm, finishList } = paceCard(page);
+  await perKm.minutes.fill("5");
+  await expect(finishList.getByRole("listitem")).toHaveText([
+    "5K 25:00",
+    "10K 50:00",
+    "Half marathon 1:45:29",
+    "Marathon 3:30:59",
+  ]);
+});
+
+test("finish times from a pace per kilometre", async ({ page }) => {
+  const { perKm, finish } = paceCard(page);
+  await perKm.minutes.fill("5");
+  await perKm.seconds.fill("00");
+  await expect(finish.k5).toHaveText("25:00");
+  await expect(finish.k10).toHaveText("50:00");
+  await expect(finish.half).toHaveText("1:45:29");
+  await expect(finish.full).toHaveText("3:30:59");
+});
+
+test("finish times from a pace per mile use the full-precision pace", async ({ page }) => {
+  const { perMi, finish } = paceCard(page);
+  await perMi.minutes.fill("8");
+  await perMi.seconds.fill("00");
+  // Shown as 4:58 /km, yet the 5K is 24:51, not 4:58 × 5 = 24:50.
+  await expect(finish.k5).toHaveText("24:51");
+  await expect(finish.k10).toHaveText("49:43");
+  await expect(finish.half).toHaveText("1:44:53");
+  await expect(finish.full).toHaveText("3:29:45");
+});
+
+test("hours keep counting past 24", async ({ page }) => {
+  const { perKm, finish } = paceCard(page);
+  await perKm.minutes.fill("40"); // 40 min/km × 42.195 km = 28:07:48
+  await expect(finish.full).toHaveText("28:07:48");
 });
 
 test("filled Pace card looks right", async ({ page }) => {
