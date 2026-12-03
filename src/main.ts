@@ -13,6 +13,7 @@ import {
   pacePerMiToPerKm,
 } from "./conversions";
 import { requireElement } from "./dom";
+import { paceCard } from "./pace-card";
 import { linkMeasurementSides, singleInputSide, type MeasurementSide } from "./measurement-input";
 
 const input = (id: string) => requireElement(document, `#${id}`, HTMLInputElement);
@@ -49,7 +50,8 @@ linkMeasurementSides(
   () => {},
 );
 
-// Pace card: shared unit seconds per km.
+// Pace card: shared unit seconds per km. Feeds the card's own finish-time list.
+const pace = paceCard(requireElement(document, "#pace-card", HTMLElement));
 const paceSide = (
   prefix: string,
   toSecondsPerKm: (seconds: number) => number,
@@ -69,5 +71,5 @@ const paceSide = (
 linkMeasurementSides(
   paceSide("pace-km", same, same),
   paceSide("pace-mi", pacePerMiToPerKm, pacePerKmToPerMi),
-  () => {},
+  pace.setPace,
 );

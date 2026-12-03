@@ -121,7 +121,44 @@ export function formatPace(totalSeconds: number): PaceFields {
   const rounded = roundHalfUp(totalSeconds);
   const minutes = Math.floor(rounded / SECONDS_PER_MINUTE);
   const seconds = rounded - minutes * SECONDS_PER_MINUTE;
-  return { minutes: String(minutes), seconds: String(seconds).padStart(2, "0") };
+  return { minutes: String(minutes), seconds: twoDigits(seconds) };
+}
+
+const twoDigits = (value: number) => String(value).padStart(2, "0");
+
+/** Official race distances in km, in the order the Pace card lists them. */
+const RACES = [
+  ["5K", 5],
+  ["10K", 10],
+  ["Half marathon", 21.0975],
+  ["Marathon", 42.195],
+] as const;
+
+export type Race = (typeof RACES)[number][0];
+
+/** How long a race takes if the pace is held throughout. */
+export interface FinishTime {
+  race: Race;
+  seconds: number;
+}
+
+/** Finish times from the full-precision pace, so 8:00 /mi gives a 24:51 5K, not 4:58 × 5. */
+export function paceReport(secondsPerKm: number): FinishTime[] {
+  return RACES.map(([race, km]) => ({ race, seconds: secondsPerKm * km }));
+}
+
+const SECONDS_PER_HOUR = 3600;
+
+/**
+ * Display rule for a finish time: whole seconds, m:ss under an hour and h:mm:ss
+ * from an hour, with hours counting past 24. Rounds first, so 59:59.5 reads 1:00:00.
+ */
+export function formatFinishTime(totalSeconds: number): string {
+  const rounded = roundHalfUp(totalSeconds);
+  const hours = Math.floor(rounded / SECONDS_PER_HOUR);
+  const minutes = Math.floor((rounded % SECONDS_PER_HOUR) / SECONDS_PER_MINUTE);
+  const seconds = twoDigits(rounded % SECONDS_PER_MINUTE);
+  return hours > 0 ? `${hours}:${twoDigits(minutes)}:${seconds}` : `${minutes}:${seconds}`;
 }
 
 /**

@@ -67,7 +67,7 @@
       </section>
       <section class="card" id="bmi-card" aria-labelledby="bmi-title">
         <h2 id="bmi-title">BMI</h2>
-        <p class="bmi-hint" data-bmi-hint>Enter a weight and a height above.</p>
+        <p class="card-hint" data-bmi-hint>Enter a weight and a height above.</p>
         <div data-bmi-result hidden>
           <dl class="bmi-result">
             <div class="bmi-result-main">
@@ -153,6 +153,25 @@
             </div>
           </div>
         </div>
+        <p class="card-hint pace-hint" data-pace-hint>Enter a pace above.</p>
+        <ul class="finish-times" aria-label="Finish times" data-pace-result hidden>
+          <li>
+            <span id="finish-5k-label">5K</span>
+            <output data-finish="5K" aria-live="off" aria-labelledby="finish-5k-label"></output>
+          </li>
+          <li>
+            <span id="finish-10k-label">10K</span>
+            <output data-finish="10K" aria-live="off" aria-labelledby="finish-10k-label"></output>
+          </li>
+          <li>
+            <span id="finish-half-label">Half marathon</span>
+            <output data-finish="Half marathon" aria-live="off" aria-labelledby="finish-half-label"></output>
+          </li>
+          <li>
+            <span id="finish-marathon-label">Marathon</span>
+            <output data-finish="Marathon" aria-live="off" aria-labelledby="finish-marathon-label"></output>
+          </li>
+        </ul>
       </section>
     </main>
     <script type="module" src="/src/main.ts"></script>
