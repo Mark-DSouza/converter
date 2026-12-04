@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en" data-d="instrument">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <title>Converter: direction prototypes</title>
+    <!-- Throwaway prototype for #22. Never merged into main. -->
+  </head>
+  <body>
+    <canvas class="bg" id="bg" aria-hidden="true"></canvas>
+
+    <div class="shell">
+      <!-- Masthead: one per direction -->
+      <header class="masthead" data-only="instrument">
+        <div class="mh-brand">
+          <span class="led" aria-hidden="true"></span>
+          <h1>Converter</h1>
+        </div>
+        <dl class="mh-spec">
+          <div><dt>Model</dt><dd>C-01</dd></div>
+          <div><dt>Mode</dt><dd>Metric ⇄ Imperial</dd></div>
+          <div><dt>Power</dt><dd>Offline</dd></div>
+        </dl>
+      </header>
+
+      <header class="masthead" data-only="blueprint">
+        <h1 class="tb-title">Converter</h1>
+        <dl class="tb-grid">
+          <div><dt>Project</dt><dd>Unit conversion</dd></div>
+          <div><dt>Sheet</dt><dd>01 / 01</dd></div>
+          <div><dt>Drawn</dt><dd>M. DSouza</dd></div>
+          <div><dt>Scale</dt><dd>1 : 1</dd></div>
+        </dl>
+      </header>
+
+      <header class="masthead" data-only="aurora">
+        <h1>Converter</h1>
+        <p>Weight, height &amp; BMI. Instantly, offline.</p>
+      </header>
+
+      <main class="grid">
+        <section class="card card--weight" aria-labelledby="weight-title">
+          <header class="card-head">
+            <span class="card-index" aria-hidden="true">01</span>
+            <h2 id="weight-title">Weight</h2>
+            <span class="card-meta" aria-hidden="true">kg ⇄ lb</span>
+          </header>
+          <div class="pair">
+            <div class="field">
+              <label for="weight-kg">Kilograms</label>
+              <div class="field-control">
+                <input id="weight-kg" type="text" inputmode="decimal" autocomplete="off" value="72" />
+                <span class="unit" aria-hidden="true">kg</span>
+              </div>
+            </div>
+            <span class="sep" aria-hidden="true">⇄</span>
+            <div class="field">
+              <label for="weight-lb">Pounds</label>
+              <div class="field-control">
+                <input id="weight-lb" type="text" inputmode="decimal" autocomplete="off" />
+                <span class="unit" aria-hidden="true">lb</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card card--height" aria-labelledby="height-title">
+          <header class="card-head">
+            <span class="card-index" aria-hidden="true">02</span>
+            <h2 id="height-title">Height</h2>
+            <span class="card-meta" aria-hidden="true">m ⇄ ft in</span>
+          </header>
+          <div class="pair">
+            <div class="field">
+              <label for="height-m">Metres</label>
+              <div class="field-control">
+                <input id="height-m" type="text" inputmode="decimal" autocomplete="off" value="1.73" />
+                <span class="unit" aria-hidden="true">m</span>
+              </div>
+            </div>
+            <span class="sep" aria-hidden="true">⇄</span>
+            <div class="field-group">
+              <div class="field">
+                <label for="height-ft">Feet</label>
+                <div class="field-control">
+                  <input id="height-ft" type="text" inputmode="decimal" autocomplete="off" />
+                  <span class="unit" aria-hidden="true">ft</span>
+                </div>
+              </div>
+              <div class="field">
+                <label for="height-in">Inches</label>
+                <div class="field-control">
+                  <input id="height-in" type="text" inputmode="decimal" autocomplete="off" />
+                  <span class="unit" aria-hidden="true">in</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card card--bmi" id="bmi-card" aria-labelledby="bmi-title">
+          <header class="card-head">
+            <span class="card-index" aria-hidden="true">03</span>
+            <h2 id="bmi-title">BMI</h2>
+            <span class="card-meta" aria-hidden="true">kg / m²</span>
+          </header>
+          <p class="hint" data-bmi-hint>Enter a weight and a height.</p>
+          <div class="bmi" data-bmi-result hidden>
+            <div class="bmi-top">
+              <output class="bmi-value" data-bmi-value></output>
+              <dl class="bmi-cats">
+                <div><dt>WHO</dt><dd data-bmi-who></dd></div>
+                <div><dt>Asian</dt><dd data-bmi-asian></dd></div>
+              </dl>
+            </div>
+
+            <div class="scale" aria-hidden="true" data-scale>
+              <div class="scale-callout" data-scale-callout></div>
+              <div class="scale-track">
+                <div class="scale-row" data-row="who"><span class="scale-row-label">WHO</span></div>
+                <div class="scale-row" data-row="asian"><span class="scale-row-label">Asian</span></div>
+                <div class="scale-marker" data-scale-marker></div>
+              </div>
+              <div class="scale-ticks" data-scale-ticks></div>
+            </div>
+
+            <ul class="bmi-lines">
+              <li data-bmi-per-point></li>
+              <li data-bmi-down></li>
+              <li data-bmi-up></li>
+            </ul>
+          </div>
+        </section>
+      </main>
+
+      <footer class="colophon">
+        <span>Built by Mark DSouza</span>
+        <span class="dot" aria-hidden="true">·</span>
+        <span>offline · installable · 0 deps</span>
+      </footer>
+    </div>
+
+    <nav class="switcher" aria-label="Prototype direction">
+      <a href="?d=instrument" data-d="instrument"><kbd>1</kbd> Instrument</a>
+      <a href="?d=blueprint" data-d="blueprint"><kbd>2</kbd> Blueprint</a>
+      <a href="?d=aurora" data-d="aurora"><kbd>3</kbd> Aurora</a>
+    </nav>
+
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

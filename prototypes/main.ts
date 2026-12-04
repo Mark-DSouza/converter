@@ -1,0 +1,192 @@
+import "@fontsource-variable/inter";
+import "@fontsource-variable/space-grotesk";
+import "@fontsource-variable/jetbrains-mono";
+import "@fontsource/ibm-plex-mono/400.css";
+import "@fontsource/ibm-plex-mono/500.css";
+import "@fontsource/ibm-plex-mono/600.css";
+import "./base.css";
+import "./instrument.css";
+import "./blueprint.css";
+import "./aurora.css";
+
+import {
+  bmiReport,
+  feetInchesFromText,
+  formatDifference,
+  formatValue,
+  kgToLb,
+  lbToKg,
+  metresToFeetInches,
+  type BmiReport,
+  type WhoCategory,
+} from "../src/conversions";
+import { requireElement } from "../src/dom";
+import { linkMeasurementSides, singleInputSide } from "../src/measurement-input";
+import { startBackground } from "./background";
+import { AURORA, BLUEPRINT, INSTRUMENT } from "./shaders";
+
+// --- Direction -------------------------------------------------------------
+
+const DIRECTIONS = { instrument: INSTRUMENT, blueprint: BLUEPRINT, aurora: AURORA } as const;
+type Direction = keyof typeof DIRECTIONS;
+const isDirection = (d: string | null): d is Direction => d !== null && d in DIRECTIONS;
+
+const requested = new URLSearchParams(location.search).get("d");
+const direction: Direction = isDirection(requested) ? requested : "instrument";
+document.documentElement.dataset.d = direction;
+for (const link of document.querySelectorAll<HTMLAnchorElement>(".switcher a")) {
+  if (link.dataset.d === direction) link.setAttribute("aria-current", "page");
+}
+addEventListener("keydown", (event) => {
+  if (event.target instanceof HTMLInputElement) return;
+  const d = (["instrument", "blueprint", "aurora"] as const)[Number(event.key) - 1];
+  if (d && d !== direction) location.search = `?d=${d}`;
+});
+
+const background = startBackground(requireElement(document, "#bg", HTMLCanvasElement), DIRECTIONS[direction]);
+
+/** Pulses the background (and a CSS hook for LEDs etc.) on user-made conversions only. */
+let booting = true;
+const pulse = () => {
+  if (booting) return;
+  background.pulse();
+  const root = document.documentElement;
+  root.classList.remove("pulse");
+  void root.offsetWidth; // restart the CSS animation
+  root.classList.add("pulse");
+};
+
+// --- BMI card with scale ---------------------------------------------------
+
+// Mirrors the tables in src/conversions.ts (not exported there).
+const WHO: readonly (readonly [number, string])[] = [
+  [0, "Underweight"], [18.5, "Normal"], [25, "Overweight"], [30, "Obese I"], [35, "Obese II"], [40, "Obese III"],
+];
+const ASIAN: readonly (readonly [number, string])[] = [
+  [0, "Underweight"], [18.5, "Normal"], [23, "Overweight"], [25, "Obese I"], [30, "Obese II"],
+];
+const SCALE_MIN = 14;
+const SCALE_MAX = 42;
+const toPercent = (bmi: number) =>
+  ((Math.min(Math.max(bmi, SCALE_MIN), SCALE_MAX) - SCALE_MIN) / (SCALE_MAX - SCALE_MIN)) * 100;
+
+const TINTS: Record<WhoCategory, readonly [number, number, number]> = {
+  Underweight: [0.35, 0.69, 1.0],
+  Normal: [0.24, 0.86, 0.59],
+  Overweight: [1.0, 0.76, 0.27],
+  "Obese I": [1.0, 0.48, 0.27],
+  "Obese II": [1.0, 0.3, 0.3],
+  "Obese III": [0.84, 0.23, 0.48],
+};
+
+const SHORT: Record<string, string> = {
+  Underweight: "Under", Normal: "Normal", Overweight: "Over", "Obese I": "Ob I", "Obese II": "Ob II", "Obese III": "Ob III",
+};
+
+const card = requireElement(document, "#bmi-card", HTMLElement);
+const el = (selector: string) => requireElement(card, selector, HTMLElement);
+const hint = el("[data-bmi-hint]");
+const result = el("[data-bmi-result]");
+const value = el("[data-bmi-value]");
+const who = el("[data-bmi-who]");
+const asian = el("[data-bmi-asian]");
+const perPoint = el("[data-bmi-per-point]");
+const down = el("[data-bmi-down]");
+const up = el("[data-bmi-up]");
+const marker = el("[data-scale-marker]");
+const callout = el("[data-scale-callout]");
+
+function buildRow(row: HTMLElement, table: readonly (readonly [number, string])[]) {
+  table.forEach(([lower, name], i) => {
+    const upper = table[i + 1]?.[0] ?? SCALE_MAX;
+    const left = toPercent(lower);
+    const band = document.createElement("span");
+    band.className = "band";
+    band.dataset.cat = name;
+    band.style.left = `${left}%`;
+    band.style.width = `${toPercent(upper) - left}%`;
+    band.textContent = SHORT[name] ?? name;
+    row.append(band);
+  });
+}
+buildRow(el('[data-row="who"]'), WHO);
+buildRow(el('[data-row="asian"]'), ASIAN);
+
+const ticks = el("[data-scale-ticks]");
+for (let bmi = 15; bmi <= 40; bmi++) {
+  const tick = document.createElement("span");
+  tick.className = bmi % 5 === 0 ? "tick tick--major" : "tick";
+  tick.style.left = `${toPercent(bmi)}%`;
+  if (bmi % 5 === 0) tick.dataset.label = String(bmi);
+  ticks.append(tick);
+}
+
+const kgLb = (kg: number) => `${formatValue(kg)} kg / ${formatValue(kgToLb(kg))} lb`;
+
+function renderBmi(report: BmiReport | null) {
+  hint.hidden = report !== null;
+  result.hidden = report === null;
+  background.setTint(report ? TINTS[report.who] : null);
+  if (!report) return;
+  const shown = formatValue(report.bmi);
+  value.textContent = shown;
+  who.textContent = report.who;
+  asian.textContent = report.asian;
+  card.dataset.who = report.who;
+  marker.style.left = `${toPercent(report.bmi)}%`;
+  callout.style.left = `${toPercent(report.bmi)}%`;
+  callout.textContent = shown;
+  for (const band of card.querySelectorAll<HTMLElement>('[data-row="who"] .band')) {
+    band.classList.toggle("is-active", band.dataset.cat === report.who);
+  }
+  for (const band of card.querySelectorAll<HTMLElement>('[data-row="asian"] .band')) {
+    band.classList.toggle("is-active", band.dataset.cat === report.asian);
+  }
+  perPoint.textContent = `1 BMI point = ${kgLb(report.kgPerPoint)} at your height`;
+  down.hidden = !report.down;
+  down.textContent = report.down
+    ? `↓ BMI ${formatValue(report.down.bmi)} at ${kgLb(report.down.weightKg)} (${formatDifference(report.down.differenceKg)} kg)`
+    : "";
+  up.textContent = `↑ BMI ${formatValue(report.up.bmi)} at ${kgLb(report.up.weightKg)} (${formatDifference(report.up.differenceKg)} kg)`;
+}
+
+let weightKg: number | null = null;
+let heightM: number | null = null;
+const updateBmi = () =>
+  renderBmi(weightKg === null || heightM === null ? null : bmiReport({ weightKg, heightM }));
+
+// --- Converter cards (real logic from src/) -------------------------------
+
+const input = (id: string) => requireElement(document, `#${id}`, HTMLInputElement);
+const same = (n: number) => n;
+
+linkMeasurementSides(
+  singleInputSide(input("weight-kg"), same, formatValue),
+  singleInputSide(input("weight-lb"), lbToKg, (kg) => formatValue(kgToLb(kg))),
+  (kg) => {
+    weightKg = kg;
+    if (kg !== null) pulse();
+    updateBmi();
+  },
+);
+
+linkMeasurementSides(
+  singleInputSide(input("height-m"), same, formatValue),
+  {
+    inputs: [input("height-ft"), input("height-in")],
+    read: ([ft, inches]) => feetInchesFromText(ft ?? "", inches ?? ""),
+    show: (m) => {
+      const { feet, inches } = metresToFeetInches(m);
+      return [String(feet), formatValue(inches)];
+    },
+  },
+  (m) => {
+    heightM = m;
+    if (m !== null) pulse();
+    updateBmi();
+  },
+);
+
+// Seed the demo values (72 kg, 1.73 m) through the real input path.
+for (const id of ["weight-kg", "height-m"]) input(id).dispatchEvent(new Event("input"));
+booting = false;

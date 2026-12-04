@@ -1,0 +1,362 @@
+/* Structure shared by all three directions. Each direction's look lives in its own file. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+p,
+dl,
+dd,
+ul {
+  margin: 0;
+}
+
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+/* Only the active direction's masthead is shown. */
+html[data-d="instrument"] [data-only]:not([data-only="instrument"]),
+html[data-d="blueprint"] [data-only]:not([data-only="blueprint"]),
+html[data-d="aurora"] [data-only]:not([data-only="aurora"]) {
+  display: none;
+}
+
+.bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Layout: phone first, a module grid on desktop. */
+.shell {
+  width: 100%;
+  max-width: 34rem;
+  margin-inline: auto;
+  padding: 1.5rem 1rem 6rem;
+}
+
+.grid {
+  display: grid;
+  gap: 1rem;
+}
+
+@media (min-width: 960px) {
+  .shell {
+    max-width: 68rem;
+    padding: 3.5rem 2rem 7rem;
+  }
+
+  .grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    grid-template-areas:
+      "weight bmi"
+      "height bmi";
+    grid-template-rows: auto 1fr;
+    align-items: start;
+    gap: 1.25rem;
+  }
+
+  /* Give the ft + in side the room for values like 8.11. */
+  .card--height .pair {
+    grid-template-columns: minmax(0, 0.85fr) auto minmax(0, 1.4fr);
+  }
+
+  html[data-d] .card--height .field-control input {
+    font-size: 1.55rem;
+    padding-right: 2.3rem;
+  }
+
+  html[data-d] .card--height .unit {
+    right: 0.6rem;
+  }
+
+  .card--weight { grid-area: weight; }
+  .card--height { grid-area: height; }
+  .card--bmi { grid-area: bmi; align-self: stretch; }
+}
+
+.masthead {
+  margin-bottom: 1.5rem;
+}
+
+@media (min-width: 960px) {
+  .masthead {
+    margin-bottom: 2.25rem;
+  }
+}
+
+/* Cards */
+.card {
+  position: relative;
+  padding: 1.25rem;
+}
+
+.card-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  margin-bottom: 1.1rem;
+}
+
+.card-meta {
+  margin-left: auto;
+}
+
+/* Fields */
+.pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: end;
+  gap: 0.6rem;
+}
+
+.field-group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.6rem;
+}
+
+/* Height has three inputs: stack its sides on narrow phones. */
+@media (max-width: 559px) {
+  .card--height .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .card--height .sep {
+    justify-self: center;
+    transform: rotate(90deg);
+  }
+
+  /* Side-by-side inputs must fit values like 159.84 at 390 px. Outranks each direction's input rule. */
+  html[data-d] .card .field-control input {
+    font-size: 1.55rem;
+    padding-right: 2.3rem;
+  }
+
+  html[data-d] .card .unit {
+    right: 0.6rem;
+  }
+
+  html[data-d="instrument"] .bmi-lines,
+  html[data-d="blueprint"] .bmi-lines {
+    font-size: 0.64rem;
+  }
+}
+
+.field {
+  display: grid;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.field-control {
+  position: relative;
+}
+
+.field-control input {
+  width: 100%;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+  appearance: none;
+  outline: none;
+}
+
+.unit {
+  position: absolute;
+  right: 0.8rem;
+  bottom: 50%;
+  transform: translateY(50%);
+  pointer-events: none;
+}
+
+.sep {
+  display: grid;
+  place-items: center;
+  margin-bottom: 0.9rem;
+}
+
+/* BMI */
+.bmi-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+}
+
+.bmi-value {
+  display: block;
+  font-variant-numeric: tabular-nums;
+}
+
+.bmi-cats {
+  display: flex;
+  gap: 1.5rem;
+}
+
+.bmi-cats dd {
+  white-space: nowrap;
+}
+
+/* Scale: rows of category bands, a marker, and a ruler. */
+.scale {
+  --label-w: 3.1rem;
+  position: relative;
+  margin-top: 1.75rem;
+  padding-left: var(--label-w);
+}
+
+.scale-track {
+  position: relative;
+  display: grid;
+  gap: 4px;
+}
+
+.scale-row {
+  position: relative;
+  height: var(--row-h, 1.4rem);
+}
+
+.scale-row-label {
+  position: absolute;
+  right: calc(100% + 0.5rem);
+  top: 50%;
+  transform: translateY(-50%);
+  white-space: nowrap;
+}
+
+.band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.scale-marker {
+  position: absolute;
+  top: -0.5rem;
+  bottom: -0.5rem;
+  transition: left 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.scale-callout {
+  position: absolute;
+  bottom: 100%;
+  display: none;
+  transition: left 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.scale-ticks {
+  position: relative;
+  height: 1.6rem;
+  margin-top: 0.6rem;
+}
+
+.tick {
+  position: absolute;
+  top: 0;
+  width: 1px;
+}
+
+.tick--major::after {
+  content: attr(data-label);
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding-top: 0.2rem;
+}
+
+.bmi-lines {
+  display: grid;
+  gap: 0.35rem;
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+}
+
+/* Colophon */
+.colophon {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.6rem;
+  justify-content: center;
+  margin-top: 2.5rem;
+}
+
+/* Prototype chrome: neutral on purpose, not part of any direction. */
+.switcher {
+  position: fixed;
+  left: 50%;
+  bottom: 1rem;
+  transform: translateX(-50%);
+  z-index: 10;
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.3rem;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.6);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgb(255 255 255 / 0.12);
+  font: 500 0.78rem/1 system-ui, sans-serif;
+  white-space: nowrap;
+}
+
+.switcher a {
+  padding: 0.5rem 0.8rem;
+  border-radius: 999px;
+  color: rgb(255 255 255 / 0.7);
+  text-decoration: none;
+}
+
+.switcher a[aria-current="page"] {
+  background: #fff;
+  color: #000;
+}
+
+.switcher kbd {
+  font: inherit;
+  opacity: 0.5;
+  margin-right: 0.2rem;
+}
+
+@media (max-width: 420px) {
+  .switcher kbd {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

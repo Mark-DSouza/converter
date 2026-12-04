@@ -1,0 +1,323 @@
+/* Blueprint: technical drawing. Drafting grid, dimension lines, title block, cyan on navy. */
+
+html[data-d="blueprint"] {
+  --cyan: #5ce1ff;
+  --ink: #e2f2ff;
+  --ink-2: #a9d3f2;
+  --ink-3: #6f9fc6;
+  --rule: rgb(150 205 255 / 0.42);
+  --rule-soft: rgb(150 205 255 / 0.2);
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  background: #071a33;
+  color: var(--ink);
+  font-family: var(--mono);
+}
+
+/* Title block, as in the corner of a drawing sheet. */
+[data-d="blueprint"] .masthead {
+  display: grid;
+  border: 1px solid var(--rule);
+  background: rgb(7 26 51 / 0.7);
+}
+
+@media (min-width: 960px) {
+  [data-d="blueprint"] .masthead {
+    grid-template-columns: auto 1fr;
+  }
+}
+
+[data-d="blueprint"] .tb-title {
+  padding: 0.9rem 1.1rem;
+  font-size: clamp(1.4rem, 6vw, 2rem);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.32em;
+  line-height: 1;
+  border-bottom: 1px solid var(--rule);
+}
+
+@media (min-width: 960px) {
+  [data-d="blueprint"] .tb-title {
+    border-bottom: 0;
+    border-right: 1px solid var(--rule);
+    display: grid;
+    align-items: center;
+    padding-inline: 1.6rem 2.4rem;
+  }
+}
+
+[data-d="blueprint"] .tb-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+}
+
+@media (min-width: 960px) {
+  [data-d="blueprint"] .tb-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+[data-d="blueprint"] .tb-grid > div {
+  padding: 0.5rem 0.8rem;
+  border-right: 1px solid var(--rule-soft);
+  border-bottom: 1px solid var(--rule-soft);
+}
+
+[data-d="blueprint"] .tb-grid dt {
+  font-size: 0.55rem;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--ink-3);
+}
+
+[data-d="blueprint"] .tb-grid dd {
+  font-size: 0.78rem;
+  margin-top: 0.15rem;
+}
+
+/* Each card is a figure with registration marks at its corners. */
+[data-d="blueprint"] .card {
+  background: rgb(6 24 48 / 0.72);
+  border: 1px solid var(--rule);
+  backdrop-filter: blur(2px);
+  padding: 1.3rem;
+  transition: border-color 0.4s;
+}
+
+[data-d="blueprint"] .card::before {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  pointer-events: none;
+  --c: var(--cyan);
+  background:
+    linear-gradient(var(--c), var(--c)) top left / 12px 1px no-repeat,
+    linear-gradient(var(--c), var(--c)) top left / 1px 12px no-repeat,
+    linear-gradient(var(--c), var(--c)) top right / 12px 1px no-repeat,
+    linear-gradient(var(--c), var(--c)) top right / 1px 12px no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom left / 12px 1px no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom left / 1px 12px no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom right / 12px 1px no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom right / 1px 12px no-repeat;
+  opacity: 0.8;
+}
+
+[data-d="blueprint"].pulse .card {
+  animation: bp-flash 0.7s ease-out;
+}
+
+@keyframes bp-flash {
+  0% { border-color: var(--cyan); box-shadow: 0 0 24px -6px rgb(92 225 255 / 0.6); }
+  100% { border-color: var(--rule); box-shadow: none; }
+}
+
+[data-d="blueprint"] .card-head {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px dashed var(--rule);
+}
+
+[data-d="blueprint"] .card-index {
+  color: var(--cyan);
+}
+
+[data-d="blueprint"] .card-index::before {
+  content: "Fig. ";
+}
+
+[data-d="blueprint"] .card-head h2 {
+  font-size: inherit;
+  font-weight: 600;
+}
+
+[data-d="blueprint"] .card-meta {
+  color: var(--ink-3);
+  text-transform: none;
+  letter-spacing: 0.06em;
+  font-style: italic;
+}
+
+[data-d="blueprint"] label {
+  font-size: 0.6rem;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--ink-3);
+}
+
+/* Inputs read as dimensioned lines: |———— 72.00 kg ————| */
+[data-d="blueprint"] .field-control::before,
+[data-d="blueprint"] .field-control::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  width: 1px;
+  height: 10px;
+  background: var(--ink-2);
+}
+
+[data-d="blueprint"] .field-control::before { left: 0; }
+[data-d="blueprint"] .field-control::after { right: 0; }
+
+[data-d="blueprint"] .field-control input {
+  padding: 0.35rem 2.6rem 0.4rem 0.5rem;
+  border: 0;
+  border-bottom: 1px solid var(--ink-2);
+  border-radius: 0;
+  background: transparent;
+  color: #fff;
+  caret-color: var(--cyan);
+  font: 500 1.75rem/1.2 var(--mono);
+  letter-spacing: -0.02em;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+[data-d="blueprint"] .field-control input:focus {
+  border-bottom-color: var(--cyan);
+  background: rgb(92 225 255 / 0.07);
+  box-shadow: 0 1px 0 var(--cyan);
+}
+
+[data-d="blueprint"] .unit {
+  right: 0.6rem;
+  font-size: 0.72rem;
+  color: var(--cyan);
+}
+
+[data-d="blueprint"] .sep {
+  color: var(--cyan);
+  font-size: 0.9rem;
+  margin-bottom: 0.5rem;
+}
+
+[data-d="blueprint"] .hint {
+  font-size: 0.8rem;
+  color: var(--ink-3);
+}
+
+[data-d="blueprint"] .bmi-value {
+  font-size: clamp(4rem, 19vw, 6rem);
+  font-weight: 500;
+  letter-spacing: -0.05em;
+  line-height: 0.9;
+  color: #fff;
+}
+
+[data-d="blueprint"] .bmi-value::after {
+  content: "kg/m²";
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  margin-left: 0.5rem;
+  color: var(--ink-3);
+  vertical-align: top;
+}
+
+[data-d="blueprint"] .bmi-cats dt {
+  font-size: 0.58rem;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--ink-3);
+}
+
+[data-d="blueprint"] .bmi-cats dd {
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin-top: 0.15rem;
+}
+
+[data-d="blueprint"] .scale {
+  --row-h: 1.4rem;
+  margin-top: 3rem;
+}
+
+[data-d="blueprint"] .scale-row-label {
+  font-size: 0.56rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--ink-3);
+}
+
+[data-d="blueprint"] .band {
+  border: 1px solid var(--rule-soft);
+  margin-left: -1px;
+  font-size: 0.55rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-3);
+}
+
+[data-d="blueprint"] .band.is-active {
+  border-color: var(--cyan);
+  color: #fff;
+  background: repeating-linear-gradient(-45deg, rgb(92 225 255 / 0.28) 0 1px, transparent 1px 6px);
+  z-index: 1;
+}
+
+[data-d="blueprint"] .scale-marker {
+  width: 1px;
+  background: var(--cyan);
+  top: -1.4rem;
+}
+
+[data-d="blueprint"] .scale-marker::after {
+  content: "";
+  position: absolute;
+  bottom: -4px;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  transform: translateX(-50%);
+  border: 1px solid var(--cyan);
+  border-radius: 50%;
+  background: #071a33;
+}
+
+/* Leader-line callout above the marker. */
+[data-d="blueprint"] .scale-callout {
+  display: block;
+  transform: translate(-50%, -1.3rem);
+  padding: 0.15rem 0.45rem;
+  border: 1px solid var(--cyan);
+  background: #071a33;
+  color: var(--cyan);
+  font-size: 0.66rem;
+  white-space: nowrap;
+}
+
+[data-d="blueprint"] .scale-callout::before {
+  content: "BMI ";
+  color: var(--ink-3);
+}
+
+[data-d="blueprint"] .scale-ticks {
+  border-top: 1px solid var(--ink-2);
+}
+
+[data-d="blueprint"] .tick {
+  height: 5px;
+  background: var(--ink-2);
+}
+
+[data-d="blueprint"] .tick--major {
+  height: 10px;
+}
+
+[data-d="blueprint"] .tick--major::after {
+  font-size: 0.58rem;
+  color: var(--ink-2);
+}
+
+[data-d="blueprint"] .bmi-lines {
+  border-top: 1px dashed var(--rule);
+  font-size: 0.72rem;
+  color: var(--ink-2);
+}
+
+[data-d="blueprint"] .colophon {
+  font-size: 0.62rem;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--ink-3);
+}

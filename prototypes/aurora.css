@@ -1,0 +1,207 @@
+/* Aurora glass: frosted cards over a flowing gradient field. The control direction. */
+
+html[data-d="aurora"] {
+  --ink: #f5f3ff;
+  --ink-2: rgb(245 243 255 / 0.72);
+  --ink-3: rgb(245 243 255 / 0.55);
+  --glass: rgb(255 255 255 / 0.075);
+  --glass-line: rgb(255 255 255 / 0.15);
+  --sans: "Inter Variable", system-ui, sans-serif;
+
+  background: #0b0820;
+  color: var(--ink);
+  font-family: var(--sans);
+}
+
+[data-d="aurora"] .masthead h1 {
+  font-size: clamp(2.8rem, 12vw, 4.4rem);
+  font-weight: 750;
+  letter-spacing: -0.055em;
+  line-height: 0.95;
+  background: linear-gradient(120deg, #fff 10%, #cdbdff 50%, #84eaf2 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+[data-d="aurora"] .masthead p {
+  margin-top: 0.6rem;
+  color: var(--ink-2);
+  font-size: 1rem;
+}
+
+[data-d="aurora"] .card {
+  background: var(--glass);
+  border: 1px solid var(--glass-line);
+  border-radius: 26px;
+  backdrop-filter: blur(28px) saturate(160%);
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.2),
+    0 30px 60px -30px rgb(0 0 0 / 0.65);
+  padding: 1.4rem;
+  transition: box-shadow 0.5s;
+}
+
+[data-d="aurora"].pulse .card {
+  animation: au-glow 0.9s ease-out;
+}
+
+@keyframes au-glow {
+  0% { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 0 40px -6px rgb(180 150 255 / 0.55); }
+  100% { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 30px 60px -30px rgb(0 0 0 / 0.65); }
+}
+
+[data-d="aurora"] .card-index {
+  display: none;
+}
+
+[data-d="aurora"] .card-head h2 {
+  font-size: 1.05rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+[data-d="aurora"] .card-meta {
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.09);
+  font-size: 0.72rem;
+  color: var(--ink-2);
+}
+
+[data-d="aurora"] label {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--ink-3);
+}
+
+[data-d="aurora"] .field-control input {
+  padding: 0.55rem 2.8rem 0.55rem 0.9rem;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: 15px;
+  background: rgb(0 0 0 / 0.22);
+  color: #fff;
+  caret-color: #cdbdff;
+  font: 650 1.8rem/1.15 var(--sans);
+  letter-spacing: -0.03em;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+[data-d="aurora"] .field-control input:focus {
+  border-color: rgb(205 189 255 / 0.75);
+  box-shadow: 0 0 0 4px rgb(160 130 255 / 0.25);
+}
+
+[data-d="aurora"] .unit {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--ink-3);
+}
+
+[data-d="aurora"] .sep {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.08);
+  color: var(--ink-2);
+  font-size: 0.9rem;
+  margin-bottom: 0.75rem;
+}
+
+[data-d="aurora"] .hint {
+  color: var(--ink-3);
+}
+
+[data-d="aurora"] .bmi-value {
+  font-size: clamp(4.6rem, 22vw, 7rem);
+  font-weight: 750;
+  letter-spacing: -0.06em;
+  line-height: 0.9;
+  background: linear-gradient(135deg, #fff 20%, #cdbdff 60%, #84eaf2);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+[data-d="aurora"] .bmi-cats dt {
+  font-size: 0.75rem;
+  color: var(--ink-3);
+}
+
+[data-d="aurora"] .bmi-cats dd {
+  font-size: 1.2rem;
+  font-weight: 650;
+}
+
+/* Thin glowing segments; the categories read from the labels above. */
+[data-d="aurora"] .scale {
+  --row-h: 0.55rem;
+  margin-top: 2rem;
+}
+
+[data-d="aurora"] .scale-track {
+  gap: 0.7rem;
+}
+
+[data-d="aurora"] .scale-row-label {
+  font-size: 0.68rem;
+  color: var(--ink-3);
+}
+
+[data-d="aurora"] .band {
+  font-size: 0;
+  border-radius: 999px;
+  border-inline: 2px solid transparent;
+  background-clip: padding-box;
+  opacity: 0.35;
+  transition: opacity 0.4s;
+}
+
+[data-d="aurora"] .band.is-active {
+  opacity: 1;
+  box-shadow: 0 0 16px -2px currentColor;
+}
+
+[data-d="aurora"] .band[data-cat="Underweight"] { background-color: #5ab0ff; color: #5ab0ff; }
+[data-d="aurora"] .band[data-cat="Normal"] { background-color: #3ddc97; color: #3ddc97; }
+[data-d="aurora"] .band[data-cat="Overweight"] { background-color: #ffc145; color: #ffc145; }
+[data-d="aurora"] .band[data-cat="Obese I"] { background-color: #ff7a45; color: #ff7a45; }
+[data-d="aurora"] .band[data-cat="Obese II"] { background-color: #ff4d6d; color: #ff4d6d; }
+[data-d="aurora"] .band[data-cat="Obese III"] { background-color: #d63a9a; color: #d63a9a; }
+
+[data-d="aurora"] .scale-marker {
+  top: 50%;
+  bottom: auto;
+  width: 1.1rem;
+  height: 1.1rem;
+  margin-left: -0.55rem;
+  transform: translateY(-50%);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 4px rgb(255 255 255 / 0.2), 0 0 24px 4px rgb(205 189 255 / 0.8);
+}
+
+[data-d="aurora"] .tick {
+  display: none;
+}
+
+[data-d="aurora"] .tick--major {
+  display: block;
+}
+
+[data-d="aurora"] .tick--major::after {
+  font-size: 0.7rem;
+  color: var(--ink-3);
+}
+
+[data-d="aurora"] .bmi-lines {
+  border-top: 1px solid var(--glass-line);
+  font-size: 0.85rem;
+  color: var(--ink-2);
+}
+
+[data-d="aurora"] .colophon {
+  font-size: 0.8rem;
+  color: var(--ink-3);
+}
