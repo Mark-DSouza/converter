@@ -51,7 +51,7 @@ html[data-d="instrument"] {
   gap: 0.6rem;
 }
 
-/* Custom wordmark (inline SVG). Height sets its size; width follows the 340:40 viewBox. */
+/* Custom wordmark (inline SVG). Height sets its size; width follows the 344:40 viewBox. */
 [data-d="instrument"] .mh-logo {
   display: block;
   line-height: 0;
@@ -64,6 +64,42 @@ html[data-d="instrument"] {
   width: auto;
   overflow: visible;
   filter: drop-shadow(0 1px 0 rgb(255 255 255 / 0.06)) drop-shadow(0 -1px 0 rgb(0 0 0 / 0.9));
+}
+
+/* Letterforms: heavy strokes and solids in ink; instrument scales cut into them in
+   the page colour; fine construction lines; one orange index on the caliper. */
+[data-d="instrument"] .logo-stroke {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 7;
+  stroke-linejoin: miter;
+  stroke-linecap: butt;
+}
+
+[data-d="instrument"] .logo-fill {
+  fill: currentColor;
+}
+
+[data-d="instrument"] .logo-cut {
+  fill: none;
+  stroke: var(--page-bg);
+  stroke-width: 1.5;
+}
+
+[data-d="instrument"] .logo-cut-fill {
+  fill: var(--page-bg);
+}
+
+[data-d="instrument"] .logo-fine {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+}
+
+[data-d="instrument"] .logo-index {
+  fill: none;
+  stroke: var(--signal);
+  stroke-width: 1.8;
 }
 
 /* The needle reads BMI: -135deg (empty) to +135deg (BMI 42), set by the page as --needle. */
@@ -91,47 +127,62 @@ html[data-d="instrument"] {
   box-shadow: 0 0 18px -4px rgb(255 95 31 / 0.7);
 }
 
-/* Ruler ticks: minor every 8px, major every 80px, on a hairline baseline. */
-[data-d="instrument"] .mh-ruler {
-  position: relative;
-  flex-basis: 100%;
-  height: 0.85rem;
-  border-bottom: 1px solid var(--line);
+/* Vertical calibration scale fixed to the right edge, inside the side gutter.
+   Ticks hang off a spine at the screen edge: major every 80px, mid every 40px, minor every 8px. */
+[data-d="instrument"] .side-ruler {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  right: env(safe-area-inset-right, 0px);
+  z-index: 2;
+  width: 11px;
+  pointer-events: none;
+  border-right: 1px solid var(--line);
   background:
-    linear-gradient(90deg, #6f6b61 1px, transparent 1px) 0 100% / 80px 100% repeat-x,
-    linear-gradient(90deg, #34322d 1px, transparent 1px) 0 100% / 8px 45% repeat-x;
+    linear-gradient(180deg, #6f6b61 1px, transparent 1px) 100% 0 / 100% 80px repeat-y,
+    linear-gradient(180deg, #4a4740 1px, transparent 1px) 100% 0 / 65% 40px repeat-y,
+    linear-gradient(180deg, #34322d 1px, transparent 1px) 100% 0 / 35% 8px repeat-y;
+}
+
+@media (min-width: 960px) {
+  [data-d="instrument"] .side-ruler {
+    right: max(1.25rem, env(safe-area-inset-right, 0px));
+    width: 16px;
+  }
 }
 
 /* The glow layer is masked to the same ticks, so only the ticks light up. */
-[data-d="instrument"] .mh-ruler-glow {
+[data-d="instrument"] .ruler-glow {
   position: absolute;
   inset: 0;
   overflow: hidden;
   -webkit-mask:
-    linear-gradient(90deg, #000 1px, transparent 1px) 0 100% / 80px 100% repeat-x,
-    linear-gradient(90deg, #000 1px, transparent 1px) 0 100% / 8px 45% repeat-x;
+    linear-gradient(180deg, #000 1px, transparent 1px) 100% 0 / 100% 80px repeat-y,
+    linear-gradient(180deg, #000 1px, transparent 1px) 100% 0 / 65% 40px repeat-y,
+    linear-gradient(180deg, #000 1px, transparent 1px) 100% 0 / 35% 8px repeat-y;
   mask:
-    linear-gradient(90deg, #000 1px, transparent 1px) 0 100% / 80px 100% repeat-x,
-    linear-gradient(90deg, #000 1px, transparent 1px) 0 100% / 8px 45% repeat-x;
+    linear-gradient(180deg, #000 1px, transparent 1px) 100% 0 / 100% 80px repeat-y,
+    linear-gradient(180deg, #000 1px, transparent 1px) 100% 0 / 65% 40px repeat-y,
+    linear-gradient(180deg, #000 1px, transparent 1px) 100% 0 / 35% 8px repeat-y;
 }
 
-[data-d="instrument"] .mh-sweep {
+[data-d="instrument"] .ruler-sweep {
   position: absolute;
-  inset: 0 auto 0 0;
-  width: 35%;
-  background: linear-gradient(90deg, transparent, var(--signal) 60%, #ffd2bd 85%, transparent);
-  transform: translateX(-100%);
+  inset: 0 0 auto 0;
+  height: 30%;
+  background: linear-gradient(180deg, transparent, var(--signal) 60%, #ffd2bd 85%, transparent);
+  transform: translateY(-100%);
   opacity: 0;
 }
 
-[data-d="instrument"].pulse .mh-sweep {
-  animation: inst-sweep 0.9s cubic-bezier(0.3, 0.6, 0.3, 1);
+[data-d="instrument"].pulse .ruler-sweep {
+  animation: inst-sweep 1.1s cubic-bezier(0.3, 0.6, 0.3, 1);
 }
 
 @keyframes inst-sweep {
-  0% { transform: translateX(-100%); opacity: 1; }
+  0% { transform: translateY(-100%); opacity: 1; }
   80% { opacity: 1; }
-  100% { transform: translateX(290%); opacity: 0; }
+  100% { transform: translateY(340%); opacity: 0; }
 }
 
 /* A module: brushed dark panel with four screws. */

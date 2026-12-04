@@ -9,51 +9,74 @@
   </head>
   <body>
     <canvas class="bg" id="bg" aria-hidden="true"></canvas>
+    <!-- Vertical calibration scale on the right edge; an orange sweep runs down it on every conversion. -->
+    <div class="side-ruler" data-only="instrument" aria-hidden="true"><span class="ruler-glow"><span class="ruler-sweep"></span></span></div>
 
     <div class="shell">
       <!-- Masthead: one per direction -->
       <header class="masthead" data-only="instrument">
         <div class="mh-id">
           <h1 class="mh-logo">
-            <!-- Custom wordmark on a 40-unit cap grid, 7-unit strokes. The O is a gauge
-                 whose needle tracks BMI on the same 14–42 scale as the BMI card. -->
-            <svg viewBox="0 0 340 40" role="img" aria-label="Converter">
-              <g class="logo-ink" fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="miter" stroke-linecap="butt">
-                <!-- C -->
-                <path d="M30 3.5H14A10.5 10.5 0 0 0 3.5 14V26A10.5 10.5 0 0 0 14 36.5H30" />
-                <!-- O: gauge arc, open at the bottom -->
-                <path transform="translate(38 0)" d="M8.69 31.31A16 16 0 1 1 31.31 31.31" stroke-width="6.5" />
-                <!-- E -->
-                <path transform="translate(162 0)" d="M28 3.5H3.5V36.5H28M3.5 20H24" />
-                <!-- R -->
-                <path transform="translate(198 0)" d="M3.5 40V3.5H18A8.25 8.25 0 0 1 18 20H3.5" />
-                <!-- T -->
-                <path transform="translate(236 0)" d="M0 3.5H30M15 3.5V40" />
-                <!-- E -->
-                <path transform="translate(274 0)" d="M28 3.5H3.5V36.5H28M3.5 20H24" />
-                <!-- R -->
-                <path transform="translate(310 0)" d="M3.5 40V3.5H18A8.25 8.25 0 0 1 18 20H3.5" />
+            <!-- Custom wordmark on a 40-unit cap grid, 7-unit strokes. Four letters are
+                 measuring instruments: C protractor, O gauge (needle tracks BMI on the
+                 BMI card's 14–42 scale), V dividers, T vernier caliper. Scales are cut
+                 into the ink in the page colour. -->
+            <svg viewBox="0 0 344 40" role="img" aria-label="Converter">
+              <!-- C: protractor arc; degree marks every 15° (longer every 45°) notched in from the
+                   inner edge so the outline stays clean -->
+              <g>
+                <path class="logo-stroke" d="M30.61 7.36A16.5 16.5 0 1 0 30.61 32.64" />
+                <path class="logo-cut" d="M26.30 9.09L28.00 6.14M23.26 7.83L24.14 4.55M20.00 7.40L20.00 2.40M16.74 7.83L15.86 4.55M13.70 9.09L12.00 6.14M11.09 11.09L7.55 7.55M9.09 13.70L6.14 12.00M7.83 16.74L4.55 15.86M7.40 20.00L2.40 20.00M7.83 23.26L4.55 24.14M9.09 26.30L6.14 28.00M11.09 28.91L7.55 32.45M13.70 30.91L12.00 33.86M16.74 32.17L15.86 35.45M20.00 32.60L20.00 37.60M23.26 32.17L24.14 35.45M26.30 30.91L28.00 33.86" />
               </g>
-              <g class="logo-ink" fill="currentColor">
-                <!-- N -->
-                <path transform="translate(86 0)" d="M0 40V0H7.5L23 26V0H30V40H22.5L7 14V40Z" />
-                <!-- V -->
-                <path transform="translate(124 0)" d="M0 0H7.5L15 28.5L22.5 0H30L18.5 40H11.5Z" />
-                <!-- R legs -->
-                <path transform="translate(198 0)" d="M12 20H20L30 40H22Z" />
-                <path transform="translate(310 0)" d="M12 20H20L30 40H22Z" />
-              </g>
-              <!-- Gauge needle and hub, centred in the O at (58, 20) -->
-              <g transform="translate(38 0)">
+
+              <!-- O: gauge, open at the bottom; needle and hub at its centre -->
+              <g transform="translate(42 0)">
+                <path class="logo-stroke" d="M8.69 31.31A16 16 0 1 1 31.31 31.31" stroke-width="6.5" />
                 <rect class="logo-needle" x="18.6" y="8" width="2.8" height="12" rx="1.4" />
                 <circle class="logo-hub" cx="20" cy="20" r="3.4" />
+              </g>
+
+              <!-- N -->
+              <path class="logo-fill" transform="translate(90 0)" d="M0 40V0H7.5L23 26V0H30V40H22.5L7 14V40Z" />
+
+              <!-- V: dividers. Legs taper to needle points at the top and meet at a hinge screw. -->
+              <g transform="translate(128 0)">
+                <path class="logo-fill" d="M0.5 0H4.5L19 32H11Z" />
+                <path class="logo-fill" d="M29.5 0H25.5L11 32H19Z" />
+                <circle class="logo-fill" cx="15" cy="33" r="6.8" />
+                <circle class="logo-cut-fill" cx="15" cy="33" r="2" />
+              </g>
+
+              <!-- E -->
+              <path class="logo-stroke" transform="translate(166 0)" d="M28 3.5H3.5V36.5H28M3.5 20H24" />
+
+              <!-- R -->
+              <g transform="translate(202 0)">
+                <path class="logo-stroke" d="M3.5 40V3.5H18A8.25 8.25 0 0 1 18 20H3.5" />
+                <path class="logo-fill" d="M12 20H20L30 40H22Z" />
+              </g>
+
+              <!-- T: vernier caliper. Beam with a cut main scale and a fixed jaw; the stem is
+                   the sliding jaw, with a vernier collar and an orange index mark. -->
+              <g transform="translate(240 0)">
+                <path class="logo-fill" d="M0 0H30V9H5.5V15L0 21Z" />
+                <path class="logo-cut" d="M9 5V9M14.5 3V9M20 5V9M25.5 3V9" />
+                <path class="logo-fill" d="M9.5 9H20.5V16H18.5V33L15.5 40H11.5V16H9.5Z" />
+                <path class="logo-index" d="M15 10V15" />
+              </g>
+
+              <!-- E -->
+              <path class="logo-stroke" transform="translate(278 0)" d="M28 3.5H3.5V36.5H28M3.5 20H24" />
+
+              <!-- R -->
+              <g transform="translate(314 0)">
+                <path class="logo-stroke" d="M3.5 40V3.5H18A8.25 8.25 0 0 1 18 20H3.5" />
+                <path class="logo-fill" d="M12 20H20L30 40H22Z" />
               </g>
             </svg>
           </h1>
           <span class="mh-model" aria-hidden="true">C-01</span>
         </div>
-        <!-- Calibration ruler; an orange sweep crosses its ticks on every conversion. -->
-        <div class="mh-ruler" aria-hidden="true"><span class="mh-ruler-glow"><span class="mh-sweep"></span></span></div>
       </header>
 
       <header class="masthead" data-only="blueprint">
