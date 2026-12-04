@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="480" height="80" viewBox="0 0 480 80">
+  <!-- One seamless period of the static phosphor trace, used as a CSS mask by .backdrop-trace in styles.css (keep its sizes in step): alpha only,
+       blurred copies for the glow. Periods are whole-number multiples of the tile width. -->
+  <defs><path id="trace" d="M0 36.0 4 35.6 8 35.2 12 34.6 16 34.0 20 33.3 24 32.5 28 31.6 32 30.7 36 29.8 40 28.8 44 27.9 48 27.0 52 26.2 56 25.4 60 24.8 64 24.2 68 23.8 72 23.6 76 23.4 80 23.5 84 23.7 88 24.1 92 24.6 96 25.3 100 26.1 104 27.0 108 28.1 112 29.3 116 30.5 120 31.8 124 33.2 128 34.6 132 35.9 136 37.2 140 38.5 144 39.7 148 40.9 152 41.9 156 42.8 160 43.6 164 44.3 168 44.8 172 45.2 176 45.5 180 45.7 184 45.7 188 45.7 192 45.5 196 45.3 200 45.1 204 44.8 208 44.6 212 44.3 216 44.1 220 43.9 224 43.7 228 43.7 232 43.7 236 43.8 240 44.0 244 44.4 248 44.8 252 45.4 256 46.0 260 46.7 264 47.5 268 48.4 272 49.3 276 50.2 280 51.2 284 52.1 288 53.0 292 53.8 296 54.6 300 55.2 304 55.8 308 56.2 312 56.4 316 56.6 320 56.5 324 56.3 328 55.9 332 55.4 336 54.7 340 53.9 344 53.0 348 51.9 352 50.7 356 49.5 360 48.2 364 46.8 368 45.4 372 44.1 376 42.8 380 41.5 384 40.3 388 39.1 392 38.1 396 37.2 400 36.4 404 35.7 408 35.2 412 34.8 416 34.5 420 34.3 424 34.3 428 34.3 432 34.5 436 34.7 440 34.9 444 35.2 448 35.4 452 35.7 456 35.9 460 36.1 464 36.3 468 36.3 472 36.3 476 36.2 480 36.0"/></defs>
+  <filter id="glow" x="-10%" y="-100%" width="120%" height="300%"><feGaussianBlur stdDeviation="9"/></filter>
+  <filter id="bloom" x="-10%" y="-100%" width="120%" height="300%"><feGaussianBlur stdDeviation="2.5"/></filter>
+  <g fill="none" stroke="#000" stroke-linejoin="round">
+    <use xlink:href="#trace" stroke-width="8" stroke-opacity="0.35" filter="url(#glow)"/>
+    <use xlink:href="#trace" stroke-width="4" stroke-opacity="0.5" filter="url(#bloom)"/>
+    <use xlink:href="#trace" stroke-width="2"/>
+  </g>
+</svg>

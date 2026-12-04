@@ -7,10 +7,10 @@ const BASE = "/converter/";
 
 /**
  * Single source for the PWA's colours: the manifest and the page's
- * theme-color tags. They mirror --color-bg in src/styles.css (light and dark
+ * theme-color tags. They mirror --page in src/styles.css (light and dark
  * themes); keep them in sync if the design tokens change.
  */
-const PAGE_BACKGROUND = { light: "#f5f6f8", dark: "#111317" } as const;
+const PAGE_BACKGROUND = { light: "#e8e5dc", dark: "#0d0d0b" } as const;
 
 /** Injects one theme-color meta tag per colour scheme, so browser chrome matches the page. */
 function themeColorTags(): Plugin {
@@ -51,7 +51,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        // Precache the whole app (including the bundled font and icons) so it works offline.
+        // Precache the whole app (including the bundled fonts and icons) so it works offline.
         globPatterns: ["**/*.{html,js,css,woff2,png,svg,ico}"],
       },
     }),
