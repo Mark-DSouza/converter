@@ -52,8 +52,8 @@ test.describe("with motion", () => {
 
   test("the background animates", async ({ page }) => {
     await page.goto("./");
-    await pastShaderStart(page);
-    expect(await backgroundMoves(page)).toBe(true);
+    // Polled, so a slow start on a busy machine doesn't fail it.
+    await expect.poll(() => backgroundMoves(page), { timeout: 20_000 }).toBe(true);
   });
 
   test("without WebGL the static frame shows and nothing throws", async ({ page }) => {

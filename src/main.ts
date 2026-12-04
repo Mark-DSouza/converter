@@ -81,6 +81,9 @@ const whenIdle = (run: () => void) =>
   "requestIdleCallback" in window ? requestIdleCallback(run, { timeout: 1000 }) : setTimeout(run, 200);
 requestAnimationFrame(() =>
   whenIdle(() => {
-    import("./background-shader").then(({ startBackgroundShader }) => startBackgroundShader(backdrop), () => {});
+    // A failure anywhere in loading or starting it leaves the static frame, never an error.
+    import("./background-shader")
+      .then(({ startBackgroundShader }) => startBackgroundShader(backdrop))
+      .catch(() => {});
   }),
 );

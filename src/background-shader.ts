@@ -69,19 +69,19 @@ function compile(gl: WebGLRenderingContext, type: number, source: string): WebGL
   return gl.getShaderParameter(shader, gl.COMPILE_STATUS) ? shader : null;
 }
 
-function program(gl: WebGLRenderingContext): WebGLProgram | null {
+function buildProgram(gl: WebGLRenderingContext): WebGLProgram | null {
   const vertex = compile(gl, gl.VERTEX_SHADER, VERTEX);
   const fragment = compile(gl, gl.FRAGMENT_SHADER, FRAGMENT);
-  const linked = gl.createProgram();
-  if (!vertex || !fragment || !linked) return null;
-  gl.attachShader(linked, vertex);
-  gl.attachShader(linked, fragment);
-  gl.linkProgram(linked);
-  return gl.getProgramParameter(linked, gl.LINK_STATUS) ? linked : null;
+  const program = gl.createProgram();
+  if (!vertex || !fragment || !program) return null;
+  gl.attachShader(program, vertex);
+  gl.attachShader(program, fragment);
+  gl.linkProgram(program);
+  return gl.getProgramParameter(program, gl.LINK_STATUS) ? program : null;
 }
 
-/** "rgb(41, 255, 107)" → [0.16, 1, 0.42] */
-const rgb = (colour: string) => (colour.match(/[\d.]+/g) ?? []).slice(0, 3).map((part) => Number(part) / 255);
+/** A computed CSS colour as 0–1 channels: "rgb(41, 255, 107)" → [0.16, 1, 0.42] */
+const unitRgb = (colour: string) => (colour.match(/[\d.]+/g) ?? []).slice(0, 3).map((part) => Number(part) / 255);
 
 /**
  * Starts the animated background in `backdrop`, unless the visitor prefers reduced motion
@@ -101,18 +101,19 @@ export function startBackgroundShader(backdrop: HTMLElement): void {
   } catch {
     // Treated like no WebGL: the static frame stays.
   }
-  const linked = gl && program(gl);
-  if (!gl || !linked) return;
+  const program = gl && buildProgram(gl);
+  if (!gl || !program) return;
+  // Narrowed once, for the closures below.
   const context = gl;
 
-  context.useProgram(linked);
+  context.useProgram(program);
   // One oversized triangle covers the viewport.
   context.bindBuffer(context.ARRAY_BUFFER, context.createBuffer());
   context.bufferData(context.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), context.STATIC_DRAW);
-  const position = context.getAttribLocation(linked, "a_pos");
+  const position = context.getAttribLocation(program, "a_pos");
   context.enableVertexAttribArray(position);
   context.vertexAttribPointer(position, 2, context.FLOAT, false, 0, 0);
-  const uniform = (name: string) => context.getUniformLocation(linked, name);
+  const uniform = (name: string) => context.getUniformLocation(program, name);
   const uRes = uniform("u_res");
   const uScale = uniform("u_scale");
   const uTime = uniform("u_time");
@@ -139,7 +140,7 @@ export function startBackgroundShader(backdrop: HTMLElement): void {
 
   /** The colour follows the theme, through the static trace's own colour. */
   const readColour = () => {
-    const [r = 0, g = 0, b = 0] = rgb(getComputedStyle(mainTrace).backgroundColor);
+    const [r = 0, g = 0, b = 0] = unitRgb(getComputedStyle(mainTrace).backgroundColor);
     context.uniform3f(uColour, r, g, b);
   };
 
