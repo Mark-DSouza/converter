@@ -26,6 +26,15 @@ html[data-d="instrument"] {
   gap: 1.1rem 2rem;
   position: relative;
   isolation: isolate;
+  /* Leaves a clear channel under the logo for the background trace, which runs about
+     140 units (of 900) from the top of the screen. */
+  margin-bottom: 6rem;
+}
+
+@media (min-width: 960px) {
+  [data-d="instrument"] .masthead {
+    margin-bottom: 4.75rem;
+  }
 }
 
 /* A dark faceplate strip behind the nameplate: the trace fades out behind the text
@@ -192,7 +201,7 @@ html[data-d="instrument"] {
     radial-gradient(circle at calc(100% - 10px) 10px, #3a3832 1.5px, transparent 2.2px),
     radial-gradient(circle at 10px calc(100% - 10px), #3a3832 1.5px, transparent 2.2px),
     radial-gradient(circle at calc(100% - 10px) calc(100% - 10px), #3a3832 1.5px, transparent 2.2px),
-    linear-gradient(180deg, rgb(30 29 26 / 0.92), rgb(21 21 18 / 0.92));
+    linear-gradient(180deg, rgb(30 29 26 / 0.8), rgb(21 21 18 / 0.8));
   border: 1px solid var(--line);
   border-radius: 10px;
   box-shadow:
