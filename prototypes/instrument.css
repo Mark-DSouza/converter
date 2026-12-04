@@ -10,7 +10,8 @@ html[data-d="instrument"] {
   --mono: "JetBrains Mono Variable", ui-monospace, monospace;
   --display: "Space Grotesk Variable", system-ui, sans-serif;
 
-  background: #0d0d0b;
+  --page-bg: #0d0d0b;
+  background: var(--page-bg);
   color: var(--ink);
   font-family: var(--display);
 }

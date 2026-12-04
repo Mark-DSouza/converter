@@ -8,7 +8,8 @@ html[data-d="aurora"] {
   --glass-line: rgb(255 255 255 / 0.15);
   --sans: "Inter Variable", system-ui, sans-serif;
 
-  background: #0b0820;
+  --page-bg: #0b0820;
+  background: var(--page-bg);
   color: var(--ink);
   font-family: var(--sans);
 }

@@ -9,7 +9,8 @@ html[data-d="blueprint"] {
   --rule-soft: rgb(150 205 255 / 0.2);
   --mono: "IBM Plex Mono", ui-monospace, monospace;
 
-  background: #071a33;
+  --page-bg: #071a33;
+  background: var(--page-bg);
   color: var(--ink);
   font-family: var(--mono);
 }
@@ -271,7 +272,8 @@ html[data-d="blueprint"] {
   transform: translateX(-50%);
   border: 1px solid var(--cyan);
   border-radius: 50%;
-  background: #071a33;
+  --page-bg: #071a33;
+  background: var(--page-bg);
 }
 
 /* Leader-line callout above the marker. */
@@ -280,7 +282,8 @@ html[data-d="blueprint"] {
   transform: translate(-50%, -1.3rem);
   padding: 0.15rem 0.45rem;
   border: 1px solid var(--cyan);
-  background: #071a33;
+  --page-bg: #071a33;
+  background: var(--page-bg);
   color: var(--cyan);
   font-size: 0.66rem;
   white-space: nowrap;
