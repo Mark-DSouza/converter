@@ -23,8 +23,14 @@ attribute vec2 a_pos;
 void main() { gl_Position = vec4(a_pos, 0.0, 1.0); }
 `;
 
+// highp where the GPU has it: mobile mediump is often 16-bit, which at coordinates up to
+// 900 quantises the trace into visible steps.
 const HEADER = `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
 precision mediump float;
+#endif
 uniform vec2 u_res;
 uniform float u_time;
 uniform float u_pulse;
@@ -76,11 +82,10 @@ export function startBackground(canvas: HTMLCanvasElement, fragment: string): Ba
   const uChannel = u("u_channel");
 
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const isPhone = () => innerWidth < 700;
 
   const resize = () => {
-    // Phones render at lower resolution; the shaders are all soft fields anyway.
-    const scale = Math.min(devicePixelRatio, 1.5) * (isPhone() ? 0.6 : 1);
+    // Full pixel density (capped at 2x) so thin lines stay crisp while they move.
+    const scale = Math.min(devicePixelRatio, 2);
     canvas.width = Math.round(innerWidth * scale);
     canvas.height = Math.round(innerHeight * scale);
     gl.viewport(0, 0, canvas.width, canvas.height);
@@ -97,7 +102,6 @@ export function startBackground(canvas: HTMLCanvasElement, fragment: string): Ba
   let tint: readonly [number, number, number] = [1, 1, 1];
   let tintTarget = 0;
   let tintMix = 0;
-  let lastFrame = 0;
   // Until the page reports its layout, assume a band near the top of the screen.
   let channel = { centreY: innerHeight * 0.16, halfHeight: 50 };
 
@@ -121,9 +125,6 @@ export function startBackground(canvas: HTMLCanvasElement, fragment: string): Ba
     if (stopped) return;
     rafId = requestAnimationFrame(frame);
     if (document.hidden) return;
-    // ~30 fps on phones.
-    if (isPhone() && now - lastFrame < 32) return;
-    lastFrame = now;
     draw(now);
   };
 

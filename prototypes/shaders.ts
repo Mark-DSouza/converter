@@ -26,17 +26,28 @@ float grid(vec2 p, float size, float w) {
 
 /** Warm instrument panel: dot graticule and a live oscilloscope trace. */
 export const INSTRUMENT = `${COMMON}
-float trace(vec2 p, float baseY, float amp, float speed, float burstAmp) {
-  float W = width();
-  float x = p.x / W;
+/* Height of the trace at x (0..1 across the screen), in design units. */
+float traceY(float x, float baseY, float amp, float speed, float burstAmp) {
   // Each conversion launches a burst that sweeps left to right across the screen.
   float c = u_pulse * 0.85 - 0.1;
   float burst = exp(-u_pulse * 1.1) * exp(-pow((x - c) * 9.0, 2.0)) * sin((x - c) * 110.0);
-  float y = baseY
+  return baseY
     + amp * sin(x * 9.0 + u_time * speed)
     + amp * 0.45 * sin(x * 23.0 - u_time * speed * 1.6)
     + burstAmp * burst;
-  return abs(p.y - y);
+}
+/* Distance from p to the trace, corrected for slope so the line keeps one even width
+   on steep sections instead of thinning out and breaking up. */
+float trace(vec2 p, float baseY, float amp, float speed, float burstAmp) {
+  float W = width();
+  float x = p.x / W;
+  float e = 1.0 / W; // one design unit across
+  float y = traceY(x, baseY, amp, speed, burstAmp);
+  float slope = (traceY(x + e, baseY, amp, speed, burstAmp) - traceY(x - e, baseY, amp, speed, burstAmp)) * 0.5;
+  float vertical = abs(p.y - y);
+  // The slope correction only holds near the line; further out it would smear the glow
+  // into vertical columns, so blend back to the plain vertical distance.
+  return mix(vertical / sqrt(1.0 + slope * slope), vertical, smoothstep(4.0, 24.0, vertical));
 }
 void main() {
   vec2 p = units();
