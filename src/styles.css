@@ -156,6 +156,19 @@ body {
   scale: 1 0.8;
 }
 
+/* The animated background (background-shader.ts) draws the traces on this canvas once it
+   is running, and the static traces step aside. Its first frame matches them exactly. */
+.backdrop-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.backdrop.is-live .backdrop-trace {
+  visibility: hidden;
+}
+
 /* Calibration scale fixed to the right edge, in the side gutter: a major tick every
    80px, mid every 40px, minor every 8px. */
 .side-ruler {

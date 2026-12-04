@@ -73,3 +73,14 @@ linkMeasurementSides(
   paceSide("pace-mi", pacePerMiToPerKm, pacePerKmToPerMi),
   pace.setPace,
 );
+
+// Animated background: loaded and started once the page has painted and gone idle, so it
+// never delays first paint. The static frame shows until then, and for good when it can't run.
+const backdrop = requireElement(document, ".backdrop", HTMLElement);
+const whenIdle = (run: () => void) =>
+  "requestIdleCallback" in window ? requestIdleCallback(run, { timeout: 1000 }) : setTimeout(run, 200);
+requestAnimationFrame(() =>
+  whenIdle(() => {
+    import("./background-shader").then(({ startBackgroundShader }) => startBackgroundShader(backdrop), () => {});
+  }),
+);
