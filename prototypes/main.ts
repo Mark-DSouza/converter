@@ -98,9 +98,11 @@ function detent() {
 
 /** Measures the page and updates the shader's channel and the scroll scale. Runs once per frame at most. */
 function onLayoutFrame() {
-  // The trace rides in the gap between the logo and the first module, wherever that is on screen.
-  const top = instrumentMasthead.getBoundingClientRect().bottom;
-  const bottom = firstCard.getBoundingClientRect().top;
+  // The trace starts in the gap between the logo and the first module, on any screen height,
+  // and then stays put on screen so the modules scroll over it. Measuring in page coordinates
+  // (rect + scrollY) gives the gap's position at the top of the page, whatever the scroll.
+  const top = instrumentMasthead.getBoundingClientRect().bottom + scrollY;
+  const bottom = firstCard.getBoundingClientRect().top + scrollY;
   background.setChannel((top + bottom) / 2, Math.max(0, (bottom - top) / 2));
 
   // The glow shows where you are on the page: near the top of the scale at the top of

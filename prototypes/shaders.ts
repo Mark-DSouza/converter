@@ -48,22 +48,24 @@ void main() {
   col += vec3(0.075, 0.072, 0.062) * smoothstep(1.4 / 30.0, 0.0, length(g));
   col += vec3(0.07, 0.068, 0.058) * smoothstep(2.0 / 150.0, 0.0, length(G));
 
-  vec3 signal = mix(vec3(1.0, 0.36, 0.1), u_tint, u_tintMix * 0.85);
-
-  // The main trace rides in the band the page leaves under the logo; its swing and
-  // bursts scale to that band so they never run into the logo or the first module.
-  float band = max(u_channel.y, 8.0);
-  float d1 = trace(p, u_channel.x, min(18.0, band * 0.2), 0.7, min(90.0, band * 0.7));
-  float d2 = trace(p + vec2(400.0, 0.0), 150.0, 10.0, -0.45, 40.0);
-  col += signal * (smoothstep(2.2, 0.0, d1) * 0.85 + exp(-d1 * 0.07) * 0.16);
-  col += signal * 0.5 * (smoothstep(1.6, 0.0, d2) * 0.5 + exp(-d2 * 0.09) * 0.08);
+  // Electric-green phosphor trace; the BMI category only nudges its hue.
+  vec3 signal = mix(vec3(0.16, 1.0, 0.42), u_tint, u_tintMix * 0.3);
 
   // Slow scanning sweep line.
   float sweep = fract(u_time * 0.035);
   float sx = abs(p.x / width() - sweep) * width();
-  col += vec3(0.16, 0.12, 0.08) * exp(-sx * 0.05) * 0.35;
+  col += vec3(0.05, 0.14, 0.08) * exp(-sx * 0.05) * 0.35;
 
   col *= 0.55 + 0.45 * vignette();
+
+  // The main trace starts in the band the page leaves under the logo; its swing and
+  // bursts scale to that band so they fit between the logo and the first module.
+  // Drawn after the vignette so it stays vivid edge to edge.
+  float band = max(u_channel.y, 8.0);
+  float d1 = trace(p, u_channel.x, min(18.0, band * 0.3), 0.7, min(90.0, band * 0.7));
+  float d2 = trace(p + vec2(400.0, 0.0), 150.0, 10.0, -0.45, 40.0);
+  col += signal * (smoothstep(2.4, 0.0, d1) * 1.0 + exp(-d1 * 0.06) * 0.24);
+  col += signal * 0.55 * (smoothstep(1.6, 0.0, d2) * 0.6 + exp(-d2 * 0.09) * 0.1);
   col += (hash(gl_FragCoord.xy + fract(u_time)) - 0.5) * 0.025;
   gl_FragColor = vec4(col, 1.0);
 }
