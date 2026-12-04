@@ -9,9 +9,13 @@
   </head>
   <body>
     <canvas class="bg" id="bg" aria-hidden="true"></canvas>
-    <!-- Scroll scale on the right edge: grooves move with the page past a fixed index,
-         which flashes (and buzzes, where supported) as each groove crosses it. -->
-    <div class="side-ruler" data-only="instrument" aria-hidden="true"><span class="ruler-index"></span></div>
+    <!-- Scroll scale on the right edge: fixed grooves, with an orange glow that travels from
+         top to bottom as the page scrolls. Each groove the glow crosses flares it (and buzzes,
+         where the browser allows). -->
+    <div class="side-ruler" data-only="instrument" aria-hidden="true">
+      <span class="ruler-halo"></span>
+      <span class="ruler-glow"><span class="ruler-thumb"></span></span>
+    </div>
 
     <div class="shell">
       <!-- Masthead: one per direction -->

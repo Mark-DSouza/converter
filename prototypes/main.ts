@@ -67,23 +67,30 @@ const instrumentMasthead = requireElement(document, '.masthead[data-only="instru
 const firstCard = requireElement(document, ".card", HTMLElement);
 const sideRuler = requireElement(document, ".side-ruler", HTMLElement);
 
-/** Spacing between detents on the scroll scale: the 40px mid grooves. */
+/** Spacing between detents on the scroll scale: the 40px mid grooves, which stay fixed. */
 const GROOVE_PX = 40;
+/** The glow travels between these fractions of the screen height as the page scrolls top to bottom. */
+const TRACK_START = 0.04;
+const TRACK_END = 0.96;
+const THUMB_FRACTION = 0.16;
 let lastGroove: number | null = null;
 let lastBuzz = 0;
 
-/** One detent: flash the index and, where the device allows it, a tiny buzz. */
+/** One detent: flare the glow and, where the browser allows it, a tiny buzz. */
 function detent() {
   sideRuler.classList.remove("click");
   void sideRuler.offsetWidth; // restart the CSS animation
   sideRuler.classList.add("click");
+  // Browsers only allow vibration after the visitor has tapped or clicked the page (a
+  // scroll doesn't count), so skip it until then rather than making refused calls.
+  const activated = navigator.userActivation?.hasBeenActive ?? true;
   const now = performance.now();
   // Fast flings cross many grooves per frame; cap the buzz rate so it stays a tick, not a drone.
-  if (now - lastBuzz > 35 && "vibrate" in navigator) {
+  if (activated && now - lastBuzz > 35 && "vibrate" in navigator) {
     try {
       navigator.vibrate(4);
     } catch {
-      // Refused (no user activation yet, or blocked in a frame): the flash still shows.
+      // Blocked in this frame: the flare still shows.
     }
     lastBuzz = now;
   }
@@ -96,9 +103,17 @@ function onLayoutFrame() {
   const bottom = firstCard.getBoundingClientRect().top;
   background.setChannel((top + bottom) / 2, Math.max(0, (bottom - top) / 2));
 
-  // The scale's grooves move with the page; the index sits at mid-screen.
-  sideRuler.style.setProperty("--scroll", `${scrollY}px`);
-  const groove = Math.floor((scrollY + innerHeight / 2) / GROOVE_PX);
+  // The glow shows where you are on the page: near the top of the scale at the top of
+  // the page, near the bottom at the end. Its centre crossing a fixed groove is a detent.
+  const scrollable = document.documentElement.scrollHeight - innerHeight;
+  const progress = scrollable > 0 ? Math.min(1, Math.max(0, scrollY / scrollable)) : 0;
+  const thumb = innerHeight * THUMB_FRACTION;
+  const start = innerHeight * TRACK_START;
+  const travel = innerHeight * (TRACK_END - TRACK_START) - thumb;
+  const thumbY = start + progress * travel;
+  sideRuler.style.setProperty("--thumb-h", `${thumb}px`);
+  sideRuler.style.setProperty("--thumb-y", `${thumbY}px`);
+  const groove = Math.floor((thumbY + thumb / 2) / GROOVE_PX);
   if (lastGroove !== null && groove !== lastGroove && current === "instrument") detent();
   lastGroove = groove;
 }
