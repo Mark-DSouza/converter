@@ -56,7 +56,9 @@ html[data-d="aurora"] [data-only]:not([data-only="aurora"]) {
   width: 100%;
   max-width: 34rem;
   margin-inline: auto;
-  padding: 1.5rem 1rem 6rem;
+  padding-block: 1.5rem 6rem;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
 }
 
 .grid {
@@ -67,7 +69,9 @@ html[data-d="aurora"] [data-only]:not([data-only="aurora"]) {
 @media (min-width: 960px) {
   .shell {
     max-width: 68rem;
-    padding: 3.5rem 2rem 7rem;
+    padding-block: 3.5rem 7rem;
+    padding-left: max(2rem, env(safe-area-inset-left, 0px));
+    padding-right: max(2rem, env(safe-area-inset-right, 0px));
   }
 
   .grid {
@@ -314,7 +318,7 @@ html[data-d="aurora"] [data-only]:not([data-only="aurora"]) {
 .switcher {
   position: fixed;
   left: 50%;
-  bottom: 1rem;
+  bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
   transform: translateX(-50%);
   z-index: 10;
   display: flex;

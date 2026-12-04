@@ -10,6 +10,8 @@
 export interface Background {
   pulse(): void;
   setTint(rgb: readonly [number, number, number] | null): void;
+  /** Stops rendering and releases the WebGL context (used when switching direction). */
+  stop(): void;
 }
 
 const VERTEX = `
@@ -36,7 +38,7 @@ function compile(gl: WebGLRenderingContext, type: number, source: string): WebGL
   return shader;
 }
 
-const noop: Background = { pulse() {}, setTint() {} };
+const noop: Background = { pulse() {}, setTint() {}, stop() {} };
 
 export function startBackground(canvas: HTMLCanvasElement, fragment: string): Background {
   const gl = canvas.getContext("webgl", { antialias: false, alpha: false, powerPreference: "low-power" });
@@ -78,10 +80,11 @@ export function startBackground(canvas: HTMLCanvasElement, fragment: string): Ba
     gl.viewport(0, 0, canvas.width, canvas.height);
   };
   resize();
-  addEventListener("resize", () => {
+  const onResize = () => {
     resize();
     if (reduced) draw(performance.now());
-  });
+  };
+  addEventListener("resize", onResize);
 
   const start = performance.now();
   let lastPulse = -1e6;
@@ -102,8 +105,11 @@ export function startBackground(canvas: HTMLCanvasElement, fragment: string): Ba
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
 
+  let stopped = false;
+  let rafId = 0;
   const frame = (now: number) => {
-    requestAnimationFrame(frame);
+    if (stopped) return;
+    rafId = requestAnimationFrame(frame);
     if (document.hidden) return;
     // ~30 fps on phones.
     if (isPhone() && now - lastFrame < 32) return;
@@ -112,7 +118,11 @@ export function startBackground(canvas: HTMLCanvasElement, fragment: string): Ba
   };
 
   // Start after first paint so the background never competes with the content.
-  const begin = () => (reduced ? draw(performance.now()) : requestAnimationFrame(frame));
+  const begin = () => {
+    if (stopped) return;
+    if (reduced) draw(performance.now());
+    else rafId = requestAnimationFrame(frame);
+  };
   if ("requestIdleCallback" in window) requestIdleCallback(begin, { timeout: 500 });
   else setTimeout(begin, 200);
 
@@ -123,7 +133,13 @@ export function startBackground(canvas: HTMLCanvasElement, fragment: string): Ba
     setTint(rgb) {
       if (rgb) tint = rgb;
       tintTarget = rgb ? 1 : 0;
-      if (reduced) draw(performance.now());
+      if (reduced && !stopped) draw(performance.now());
+    },
+    stop() {
+      stopped = true;
+      cancelAnimationFrame(rafId);
+      removeEventListener("resize", onResize);
+      gl.getExtension("WEBGL_lose_context")?.loseContext();
     },
   };
 }

@@ -22,28 +22,50 @@ import {
 } from "../src/conversions";
 import { requireElement } from "../src/dom";
 import { linkMeasurementSides, singleInputSide } from "../src/measurement-input";
-import { startBackground } from "./background";
+import { startBackground, type Background } from "./background";
 import { AURORA, BLUEPRINT, INSTRUMENT } from "./shaders";
 
 // --- Direction -------------------------------------------------------------
 
 const DIRECTIONS = { instrument: INSTRUMENT, blueprint: BLUEPRINT, aurora: AURORA } as const;
-type Direction = keyof typeof DIRECTIONS;
-const isDirection = (d: string | null): d is Direction => d !== null && d in DIRECTIONS;
+type Theme = keyof typeof DIRECTIONS;
+const THEMES = Object.keys(DIRECTIONS) as Theme[];
+const isTheme = (d: string | null): d is Theme => d !== null && d in DIRECTIONS;
 
-const requested = new URLSearchParams(location.search).get("d");
-const direction: Direction = isDirection(requested) ? requested : "instrument";
-document.documentElement.dataset.d = direction;
-for (const link of document.querySelectorAll<HTMLAnchorElement>(".switcher a")) {
-  if (link.dataset.d === direction) link.setAttribute("aria-current", "page");
+/** `#blueprint` (works inside an artifact) or `?d=blueprint` (dev server); instrument by default. */
+const requestedTheme = (): Theme => {
+  const fromHash = location.hash.slice(1);
+  const fromQuery = new URLSearchParams(location.search).get("d");
+  return isTheme(fromHash) ? fromHash : isTheme(fromQuery) ? fromQuery : "instrument";
+};
+
+let background: Background = { pulse() {}, setTint() {}, stop() {} };
+let current: Theme | null = null;
+
+/** Switches direction in place: restyles the page and restarts the background with that direction's shader. */
+function applyTheme(theme: Theme) {
+  if (theme === current) return;
+  current = theme;
+  document.documentElement.dataset.d = theme;
+  for (const link of document.querySelectorAll<HTMLAnchorElement>(".switcher a")) {
+    if (link.dataset.d === theme) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  }
+  // A fresh canvas gives the new shader a fresh WebGL context.
+  background.stop();
+  const old = requireElement(document, "#bg", HTMLCanvasElement);
+  const canvas = old.cloneNode() as HTMLCanvasElement;
+  old.replaceWith(canvas);
+  background = startBackground(canvas, DIRECTIONS[theme]);
+  updateBmi();
 }
+
+addEventListener("hashchange", () => applyTheme(requestedTheme()));
 addEventListener("keydown", (event) => {
   if (event.target instanceof HTMLInputElement) return;
-  const d = (["instrument", "blueprint", "aurora"] as const)[Number(event.key) - 1];
-  if (d && d !== direction) location.search = `?d=${d}`;
+  const theme = THEMES[Number(event.key) - 1];
+  if (theme) location.hash = theme;
 });
-
-const background = startBackground(requireElement(document, "#bg", HTMLCanvasElement), DIRECTIONS[direction]);
 
 /** Pulses the background (and a CSS hook for LEDs etc.) on user-made conversions only. */
 let booting = true;
@@ -152,8 +174,9 @@ function renderBmi(report: BmiReport | null) {
 
 let weightKg: number | null = null;
 let heightM: number | null = null;
-const updateBmi = () =>
+function updateBmi() {
   renderBmi(weightKg === null || heightM === null ? null : bmiReport({ weightKg, heightM }));
+}
 
 // --- Converter cards (real logic from src/) -------------------------------
 
@@ -186,6 +209,8 @@ linkMeasurementSides(
     updateBmi();
   },
 );
+
+applyTheme(requestedTheme());
 
 // Seed the demo values (72 kg, 1.73 m) through the real input path.
 for (const id of ["weight-kg", "height-m"]) input(id).dispatchEvent(new Event("input"));
