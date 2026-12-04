@@ -29,7 +29,7 @@ test("serves a web app manifest under /converter/ with installable icons", async
   const themeColor = (scheme: string) =>
     page.locator(`meta[name="theme-color"][media="(prefers-color-scheme: ${scheme})"]`).getAttribute("content");
   expect(await themeColor("light")).toBe(manifest.theme_color);
-  expect(await themeColor("dark")).toBe("#111317");
+  expect(await themeColor("dark")).toBe("#0d0d0b");
 
   const icons: { src: string; sizes: string; type: string; purpose?: string }[] = manifest.icons;
   const has = (sizes: string, purpose?: string) =>
@@ -68,7 +68,7 @@ test("works offline after the first visit", async ({ page, context }) => {
   await expect(page.getByRole("region", { name: "Weight" }).getByLabel("Pounds")).toHaveValue("154.32");
   await page.getByRole("region", { name: "Height" }).getByLabel("Metres").fill("1.75");
   await expect(page.getByRole("region", { name: "BMI" }).getByLabel("BMI", { exact: true })).toHaveText("22.86");
-  await expect(page.locator("body")).toHaveCSS("font-family", /Inter Variable/);
+  await expect(page.locator("body")).toHaveCSS("font-family", /Space Grotesk Variable/);
 });
 
 test("stores no user data on the device", async ({ page }) => {

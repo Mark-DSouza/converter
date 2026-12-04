@@ -1,0 +1,8 @@
+/* Applied only while Playwright takes visual baselines (playwright.config.ts).
+   Full-page screenshots draw fixed layers wherever the page happens to be scrolled,
+   which varies run to run. Pin them to the top, so baselines show the static frame
+   and ruler as they sit at load. */
+.backdrop,
+.side-ruler {
+  position: absolute;
+}

@@ -16,10 +16,16 @@ export default defineConfig({
   use: {
     baseURL: BASE_URL,
     trace: "retain-on-failure",
+    // Screenshots capture the static background frame and no micro-animations, so
+    // they stay repeatable; it also checks the reduced-motion look visually.
+    reducedMotion: "reduce",
   },
   // Visual baselines are only valid when produced inside the pinned
   // Playwright Docker image (scripts/e2e-docker.sh locally, the same image
   // in CI), so there is exactly one platform and no platform suffix.
+  expect: {
+    toHaveScreenshot: { stylePath: "e2e/screenshot.css" },
+  },
   snapshotPathTemplate: "{testDir}/__screenshots__/{testFilePath}/{arg}-{projectName}{ext}",
   projects: [
     { name: "phone-light", use: { ...phone, colorScheme: "light" } },
