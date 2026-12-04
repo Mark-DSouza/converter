@@ -16,30 +16,129 @@ html[data-d="instrument"] {
   font-family: var(--display);
 }
 
+/* Masthead: the device's nameplate. Wordmark, model badge, silkscreen legend,
+   spec block, and a calibration ruler in place of a plain rule. */
 [data-d="instrument"] .masthead {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 1rem 2rem;
-  padding-bottom: 1rem;
-  border-bottom: 1px solid var(--line);
+  gap: 1.1rem 2rem;
+  position: relative;
+  isolation: isolate;
 }
 
-[data-d="instrument"] .mh-brand {
+/* A dark faceplate strip behind the nameplate: the trace fades out behind the text
+   and stays visible past its edges. */
+[data-d="instrument"] .masthead::before {
+  content: "";
+  position: absolute;
+  inset: -1.25rem -1rem -0.5rem;
+  z-index: -1;
+  background: radial-gradient(ellipse 70% 80% at 50% 50%, rgb(13 13 11 / 0.94) 45%, rgb(13 13 11 / 0) 100%);
+  pointer-events: none;
+}
+
+@media (min-width: 960px) {
+  [data-d="instrument"] .masthead::before {
+    inset: -1.5rem -6rem -0.75rem;
+  }
+}
+
+[data-d="instrument"] .mh-id {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.7rem;
 }
 
-[data-d="instrument"] .mh-brand h1 {
-  font-size: clamp(1.9rem, 7vw, 2.6rem);
-  font-weight: 600;
-  letter-spacing: -0.035em;
-  line-height: 1;
+/* Engraved into the panel: a dark lip above, a faint highlight below. */
+[data-d="instrument"] .mh-word {
+  font-size: clamp(2.6rem, 12vw, 3.9rem);
+  font-weight: 650;
+  letter-spacing: -0.055em;
+  line-height: 0.85;
+  color: #f4efe3;
+  text-shadow:
+    0 -1px 0 rgb(0 0 0 / 0.9),
+    0 1px 0 rgb(255 255 255 / 0.07);
+}
+
+[data-d="instrument"] .mh-model {
+  align-self: flex-start;
+  margin-top: 0.15rem;
+  padding: 0.22rem 0.42rem 0.18rem;
+  border-radius: 3px;
+  background: var(--signal);
+  color: #170b04;
+  font: 700 0.62rem/1 var(--mono);
+  letter-spacing: 0.1em;
+  box-shadow: 0 0 18px -4px rgb(255 95 31 / 0.7);
+}
+
+[data-d="instrument"] .mh-legend {
+  margin-top: 0.7rem;
+  padding-left: calc(0.6rem + 0.7rem);
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: var(--ink-3);
+}
+
+/* Small silkscreen text stays legible where the background trace passes behind it. */
+[data-d="instrument"] .mh-legend,
+[data-d="instrument"] .mh-spec {
+  text-shadow:
+    0 0 3px var(--page-bg),
+    0 0 8px var(--page-bg),
+    0 0 14px var(--page-bg);
+}
+
+/* Ruler ticks: minor every 8px, major every 80px, on a hairline baseline. */
+[data-d="instrument"] .mh-ruler {
+  position: relative;
+  flex-basis: 100%;
+  height: 0.85rem;
+  border-bottom: 1px solid var(--line);
+  background:
+    linear-gradient(90deg, #6f6b61 1px, transparent 1px) 0 100% / 80px 100% repeat-x,
+    linear-gradient(90deg, #34322d 1px, transparent 1px) 0 100% / 8px 45% repeat-x;
+}
+
+/* The glow layer is masked to the same ticks, so only the ticks light up. */
+[data-d="instrument"] .mh-ruler-glow {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  -webkit-mask:
+    linear-gradient(90deg, #000 1px, transparent 1px) 0 100% / 80px 100% repeat-x,
+    linear-gradient(90deg, #000 1px, transparent 1px) 0 100% / 8px 45% repeat-x;
+  mask:
+    linear-gradient(90deg, #000 1px, transparent 1px) 0 100% / 80px 100% repeat-x,
+    linear-gradient(90deg, #000 1px, transparent 1px) 0 100% / 8px 45% repeat-x;
+}
+
+[data-d="instrument"] .mh-sweep {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 35%;
+  background: linear-gradient(90deg, transparent, var(--signal) 60%, #ffd2bd 85%, transparent);
+  transform: translateX(-100%);
+  opacity: 0;
+}
+
+[data-d="instrument"].pulse .mh-sweep {
+  animation: inst-sweep 0.9s cubic-bezier(0.3, 0.6, 0.3, 1);
+}
+
+@keyframes inst-sweep {
+  0% { transform: translateX(-100%); opacity: 1; }
+  80% { opacity: 1; }
+  100% { transform: translateX(290%); opacity: 0; }
 }
 
 [data-d="instrument"] .led {
+  flex: none;
   width: 0.6rem;
   height: 0.6rem;
   border-radius: 50%;

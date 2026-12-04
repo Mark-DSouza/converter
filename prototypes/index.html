@@ -13,15 +13,21 @@
     <div class="shell">
       <!-- Masthead: one per direction -->
       <header class="masthead" data-only="instrument">
-        <div class="mh-brand">
-          <span class="led" aria-hidden="true"></span>
-          <h1>Converter</h1>
+        <div class="mh-plate">
+          <div class="mh-id">
+            <span class="led" aria-hidden="true"></span>
+            <h1 class="mh-word">Converter</h1>
+            <span class="mh-model" aria-hidden="true">C-01</span>
+          </div>
+          <p class="mh-legend">Precision unit converter <span aria-hidden="true">·</span> kg lb m ft in</p>
         </div>
         <dl class="mh-spec">
-          <div><dt>Model</dt><dd>C-01</dd></div>
           <div><dt>Mode</dt><dd>Metric ⇄ Imperial</dd></div>
           <div><dt>Power</dt><dd>Offline</dd></div>
+          <div><dt>Build</dt><dd>2026.12</dd></div>
         </dl>
+        <!-- Calibration ruler; an orange sweep crosses its ticks on every conversion. -->
+        <div class="mh-ruler" aria-hidden="true"><span class="mh-ruler-glow"><span class="mh-sweep"></span></span></div>
       </header>
 
       <header class="masthead" data-only="blueprint">
