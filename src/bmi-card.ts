@@ -1,4 +1,4 @@
-import { bmiReport, formatDifference, formatValue, kgToLb, type BmiTarget } from "./conversions";
+import { bmiReport, formatDifference, formatValue, kgToLb, type BmiTarget, type WhoCategory } from "./conversions";
 import { requireElement } from "./dom";
 
 export interface BmiCard {
@@ -45,8 +45,12 @@ function targetLine(direction: Direction, target: BmiTarget): (Node | string)[] 
   ];
 }
 
-/** The output-only BMI card. It shows a prompt until both weight and height are known. */
-export function bmiCard(card: HTMLElement): BmiCard {
+/**
+ * The output-only BMI card. It shows a prompt until both weight and height are known.
+ * `onCategory` hears the WHO category of the BMI shown after every change, or null while
+ * the card is blank.
+ */
+export function bmiCard(card: HTMLElement, onCategory: (category: WhoCategory | null) => void): BmiCard {
   const hint = requireElement(card, "[data-bmi-hint]", HTMLParagraphElement);
   const result = requireElement(card, "[data-bmi-result]", HTMLDivElement);
   const value = requireElement(card, "[data-bmi-value]", HTMLOutputElement);
@@ -70,6 +74,7 @@ export function bmiCard(card: HTMLElement): BmiCard {
     down.replaceChildren(...(report?.down ? targetLine("down", report.down) : []));
     down.hidden = !report?.down;
     up.replaceChildren(...(report ? targetLine("up", report.up) : []));
+    onCategory(report?.who ?? null);
   };
 
   return {

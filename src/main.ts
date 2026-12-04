@@ -11,7 +11,9 @@ import {
   paceFromText,
   pacePerKmToPerMi,
   pacePerMiToPerKm,
+  type WhoCategory,
 } from "./conversions";
+import type { BackgroundShader } from "./background-shader";
 import { requireElement } from "./dom";
 import { linkMeasurementSides, singleInputSide, type MeasurementSide } from "./measurement-input";
 import { paceCard } from "./pace-card";
@@ -19,14 +21,30 @@ import { paceCard } from "./pace-card";
 const input = (id: string) => requireElement(document, `#${id}`, HTMLInputElement);
 const same = (value: number) => value;
 
-// BMI card: fed by the Weight and Height cards' shared values.
-const bmi = bmiCard(requireElement(document, "#bmi-card", HTMLElement));
+// The animated background, once it is running (see the end of this file). Until then, and for
+// good when it can't run, pulses are dropped; the BMI category is kept for when it starts.
+let background: BackgroundShader | null = null;
+let bmiCategory: WhoCategory | null = null;
+
+/** A card's value-change handler that also sends a burst along the trace for a usable value. */
+const pulsing =
+  (onChange: (value: number | null) => void) =>
+  (value: number | null): void => {
+    onChange(value);
+    if (value !== null) background?.pulse();
+  };
+
+// BMI card: fed by the Weight and Height cards' shared values. Its category tints the trace.
+const bmi = bmiCard(requireElement(document, "#bmi-card", HTMLElement), (category) => {
+  bmiCategory = category;
+  background?.setTint(category);
+});
 
 // Weight card: shared unit kg.
 linkMeasurementSides(
   singleInputSide(input("weight-kg"), same, formatValue),
   singleInputSide(input("weight-lb"), lbToKg, (kg) => formatValue(kgToLb(kg))),
-  bmi.setWeight,
+  pulsing(bmi.setWeight),
 );
 
 // Height card: shared unit m.
@@ -40,14 +58,14 @@ linkMeasurementSides(
       return [String(feet), formatValue(inches)];
     },
   },
-  bmi.setHeight,
+  pulsing(bmi.setHeight),
 );
 
 // Distance card: shared unit km. Feeds no other card.
 linkMeasurementSides(
   singleInputSide(input("distance-km"), same, formatValue),
   singleInputSide(input("distance-mi"), miToKm, (km) => formatValue(kmToMi(km))),
-  () => {},
+  pulsing(() => {}),
 );
 
 // Pace card: shared unit seconds per km. Feeds the card's own finish-time list.
@@ -71,7 +89,7 @@ const paceSide = (
 linkMeasurementSides(
   paceSide("pace-km", same, same),
   paceSide("pace-mi", pacePerMiToPerKm, pacePerKmToPerMi),
-  pace.setPace,
+  pulsing(pace.setPace),
 );
 
 // Animated background: loaded and started once the page has painted and gone idle, so it
@@ -83,7 +101,10 @@ requestAnimationFrame(() =>
   whenIdle(() => {
     // A failure anywhere in loading or starting it leaves the static frame, never an error.
     import("./background-shader")
-      .then(({ startBackgroundShader }) => startBackgroundShader(backdrop))
+      .then(({ startBackgroundShader }) => {
+        background = startBackgroundShader(backdrop);
+        background?.setTint(bmiCategory);
+      })
       .catch(() => {});
   }),
 );
