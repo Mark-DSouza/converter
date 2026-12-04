@@ -50,7 +50,10 @@ void main() {
 
   vec3 signal = mix(vec3(1.0, 0.36, 0.1), u_tint, u_tintMix * 0.85);
 
-  float d1 = trace(p, 760.0, 18.0, 0.7, 90.0);
+  // The main trace rides in the band the page leaves under the logo; its swing and
+  // bursts scale to that band so they never run into the logo or the first module.
+  float band = max(u_channel.y, 8.0);
+  float d1 = trace(p, u_channel.x, min(18.0, band * 0.2), 0.7, min(90.0, band * 0.7));
   float d2 = trace(p + vec2(400.0, 0.0), 150.0, 10.0, -0.45, 40.0);
   col += signal * (smoothstep(2.2, 0.0, d1) * 0.85 + exp(-d1 * 0.07) * 0.16);
   col += signal * 0.5 * (smoothstep(1.6, 0.0, d2) * 0.5 + exp(-d2 * 0.09) * 0.08);

@@ -9,8 +9,9 @@
   </head>
   <body>
     <canvas class="bg" id="bg" aria-hidden="true"></canvas>
-    <!-- Vertical calibration scale on the right edge; an orange sweep runs down it on every conversion. -->
-    <div class="side-ruler" data-only="instrument" aria-hidden="true"><span class="ruler-glow"><span class="ruler-sweep"></span></span></div>
+    <!-- Scroll scale on the right edge: grooves move with the page past a fixed index,
+         which flashes (and buzzes, where supported) as each groove crosses it. -->
+    <div class="side-ruler" data-only="instrument" aria-hidden="true"><span class="ruler-index"></span></div>
 
     <div class="shell">
       <!-- Masthead: one per direction -->

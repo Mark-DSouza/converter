@@ -39,7 +39,7 @@ const requestedTheme = (): Theme => {
   return isTheme(fromHash) ? fromHash : isTheme(fromQuery) ? fromQuery : "instrument";
 };
 
-let background: Background = { pulse() {}, setTint() {}, stop() {} };
+let background: Background = { pulse() {}, setTint() {}, setChannel() {}, stop() {} };
 let current: Theme | null = null;
 
 /** Switches direction in place: restyles the page and restarts the background with that direction's shader. */
@@ -58,7 +58,62 @@ function applyTheme(theme: Theme) {
   old.replaceWith(canvas);
   background = startBackground(canvas, DIRECTIONS[theme]);
   updateBmi();
+  onLayoutFrame();
 }
+
+// --- Layout-driven effects (Instrument) -------------------------------------
+
+const instrumentMasthead = requireElement(document, '.masthead[data-only="instrument"]', HTMLElement);
+const firstCard = requireElement(document, ".card", HTMLElement);
+const sideRuler = requireElement(document, ".side-ruler", HTMLElement);
+
+/** Spacing between detents on the scroll scale: the 40px mid grooves. */
+const GROOVE_PX = 40;
+let lastGroove: number | null = null;
+let lastBuzz = 0;
+
+/** One detent: flash the index and, where the device allows it, a tiny buzz. */
+function detent() {
+  sideRuler.classList.remove("click");
+  void sideRuler.offsetWidth; // restart the CSS animation
+  sideRuler.classList.add("click");
+  const now = performance.now();
+  // Fast flings cross many grooves per frame; cap the buzz rate so it stays a tick, not a drone.
+  if (now - lastBuzz > 35 && "vibrate" in navigator) {
+    try {
+      navigator.vibrate(4);
+    } catch {
+      // Refused (no user activation yet, or blocked in a frame): the flash still shows.
+    }
+    lastBuzz = now;
+  }
+}
+
+/** Measures the page and updates the shader's channel and the scroll scale. Runs once per frame at most. */
+function onLayoutFrame() {
+  // The trace rides in the gap between the logo and the first module, wherever that is on screen.
+  const top = instrumentMasthead.getBoundingClientRect().bottom;
+  const bottom = firstCard.getBoundingClientRect().top;
+  background.setChannel((top + bottom) / 2, Math.max(0, (bottom - top) / 2));
+
+  // The scale's grooves move with the page; the index sits at mid-screen.
+  sideRuler.style.setProperty("--scroll", `${scrollY}px`);
+  const groove = Math.floor((scrollY + innerHeight / 2) / GROOVE_PX);
+  if (lastGroove !== null && groove !== lastGroove && current === "instrument") detent();
+  lastGroove = groove;
+}
+
+let layoutQueued = false;
+const queueLayout = () => {
+  if (layoutQueued) return;
+  layoutQueued = true;
+  requestAnimationFrame(() => {
+    layoutQueued = false;
+    onLayoutFrame();
+  });
+};
+addEventListener("scroll", queueLayout, { passive: true });
+addEventListener("resize", queueLayout);
 
 addEventListener("hashchange", () => applyTheme(requestedTheme()));
 addEventListener("keydown", (event) => {

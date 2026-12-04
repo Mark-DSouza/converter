@@ -6,10 +6,14 @@
  *   u_pulse   seconds since the last conversion pulse (large when none yet)
  *   u_tint    current tint colour (BMI category), linear 0..1
  *   u_tintMix 0..1, eased towards 1 while a tint is set
+ *   u_channel the page's clear band for the main trace, in design units (900 per
+ *             viewport height, measured from the bottom): x = centre, y = half-height
  */
 export interface Background {
   pulse(): void;
   setTint(rgb: readonly [number, number, number] | null): void;
+  /** Where the page leaves room for the trace, in CSS px from the top of the viewport. */
+  setChannel(centreY: number, halfHeight: number): void;
   /** Stops rendering and releases the WebGL context (used when switching direction). */
   stop(): void;
 }
@@ -26,6 +30,7 @@ uniform float u_time;
 uniform float u_pulse;
 uniform vec3 u_tint;
 uniform float u_tintMix;
+uniform vec2 u_channel;
 `;
 
 function compile(gl: WebGLRenderingContext, type: number, source: string): WebGLShader {
@@ -38,7 +43,7 @@ function compile(gl: WebGLRenderingContext, type: number, source: string): WebGL
   return shader;
 }
 
-const noop: Background = { pulse() {}, setTint() {}, stop() {} };
+const noop: Background = { pulse() {}, setTint() {}, setChannel() {}, stop() {} };
 
 export function startBackground(canvas: HTMLCanvasElement, fragment: string): Background {
   const gl = canvas.getContext("webgl", { antialias: false, alpha: false, powerPreference: "low-power" });
@@ -68,6 +73,7 @@ export function startBackground(canvas: HTMLCanvasElement, fragment: string): Ba
   const uPulse = u("u_pulse");
   const uTint = u("u_tint");
   const uTintMix = u("u_tintMix");
+  const uChannel = u("u_channel");
 
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const isPhone = () => innerWidth < 700;
@@ -92,8 +98,12 @@ export function startBackground(canvas: HTMLCanvasElement, fragment: string): Ba
   let tintTarget = 0;
   let tintMix = 0;
   let lastFrame = 0;
+  // Until the page reports its layout, assume a band near the top of the screen.
+  let channel = { centreY: innerHeight * 0.16, halfHeight: 50 };
 
   const draw = (now: number) => {
+    const toUnits = 900 / innerHeight;
+    gl.uniform2f(uChannel, (innerHeight - channel.centreY) * toUnits, channel.halfHeight * toUnits);
     // A fixed seed under reduced motion gives one well-composed still frame.
     const t = reduced ? 42 : (now - start) / 1000;
     tintMix += (tintTarget - tintMix) * (reduced ? 1 : 0.04);
@@ -133,6 +143,10 @@ export function startBackground(canvas: HTMLCanvasElement, fragment: string): Ba
     setTint(rgb) {
       if (rgb) tint = rgb;
       tintTarget = rgb ? 1 : 0;
+      if (reduced && !stopped) draw(performance.now());
+    },
+    setChannel(centreY, halfHeight) {
+      channel = { centreY, halfHeight };
       if (reduced && !stopped) draw(performance.now());
     },
     stop() {
