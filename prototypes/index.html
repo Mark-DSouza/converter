@@ -13,13 +13,44 @@
     <div class="shell">
       <!-- Masthead: one per direction -->
       <header class="masthead" data-only="instrument">
-        <div class="mh-plate">
-          <div class="mh-id">
-            <span class="led" aria-hidden="true"></span>
-            <h1 class="mh-word">Converter</h1>
-            <span class="mh-model" aria-hidden="true">C-01</span>
-          </div>
-          <p class="mh-legend">Precision unit converter <span aria-hidden="true">·</span> kg lb m ft in</p>
+        <div class="mh-id">
+          <h1 class="mh-logo">
+            <!-- Custom wordmark on a 40-unit cap grid, 7-unit strokes. The O is a gauge
+                 whose needle tracks BMI on the same 14–42 scale as the BMI card. -->
+            <svg viewBox="0 0 340 40" role="img" aria-label="Converter">
+              <g class="logo-ink" fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="miter" stroke-linecap="butt">
+                <!-- C -->
+                <path d="M30 3.5H14A10.5 10.5 0 0 0 3.5 14V26A10.5 10.5 0 0 0 14 36.5H30" />
+                <!-- O: gauge arc, open at the bottom -->
+                <path transform="translate(38 0)" d="M8.69 31.31A16 16 0 1 1 31.31 31.31" stroke-width="6.5" />
+                <!-- E -->
+                <path transform="translate(162 0)" d="M28 3.5H3.5V36.5H28M3.5 20H24" />
+                <!-- R -->
+                <path transform="translate(198 0)" d="M3.5 40V3.5H18A8.25 8.25 0 0 1 18 20H3.5" />
+                <!-- T -->
+                <path transform="translate(236 0)" d="M0 3.5H30M15 3.5V40" />
+                <!-- E -->
+                <path transform="translate(274 0)" d="M28 3.5H3.5V36.5H28M3.5 20H24" />
+                <!-- R -->
+                <path transform="translate(310 0)" d="M3.5 40V3.5H18A8.25 8.25 0 0 1 18 20H3.5" />
+              </g>
+              <g class="logo-ink" fill="currentColor">
+                <!-- N -->
+                <path transform="translate(86 0)" d="M0 40V0H7.5L23 26V0H30V40H22.5L7 14V40Z" />
+                <!-- V -->
+                <path transform="translate(124 0)" d="M0 0H7.5L15 28.5L22.5 0H30L18.5 40H11.5Z" />
+                <!-- R legs -->
+                <path transform="translate(198 0)" d="M12 20H20L30 40H22Z" />
+                <path transform="translate(310 0)" d="M12 20H20L30 40H22Z" />
+              </g>
+              <!-- Gauge needle and hub, centred in the O at (58, 20) -->
+              <g transform="translate(38 0)">
+                <rect class="logo-needle" x="18.6" y="8" width="2.8" height="12" rx="1.4" />
+                <circle class="logo-hub" cx="20" cy="20" r="3.4" />
+              </g>
+            </svg>
+          </h1>
+          <span class="mh-model" aria-hidden="true">C-01</span>
         </div>
         <dl class="mh-spec">
           <div><dt>Mode</dt><dd>Metric ⇄ Imperial</dd></div>

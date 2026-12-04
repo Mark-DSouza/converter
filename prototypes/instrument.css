@@ -16,8 +16,8 @@ html[data-d="instrument"] {
   font-family: var(--display);
 }
 
-/* Masthead: the device's nameplate. Wordmark, model badge, silkscreen legend,
-   spec block, and a calibration ruler in place of a plain rule. */
+/* Masthead: the device's nameplate. Custom SVG wordmark with a gauge for the O,
+   model badge, spec block, and a calibration ruler in place of a plain rule. */
 [data-d="instrument"] .masthead {
   display: flex;
   flex-wrap: wrap;
@@ -47,25 +47,41 @@ html[data-d="instrument"] {
 
 [data-d="instrument"] .mh-id {
   display: flex;
-  align-items: center;
-  gap: 0.7rem;
+  align-items: flex-start;
+  gap: 0.6rem;
 }
 
-/* Engraved into the panel: a dark lip above, a faint highlight below. */
-[data-d="instrument"] .mh-word {
-  font-size: clamp(2.6rem, 12vw, 3.9rem);
-  font-weight: 650;
-  letter-spacing: -0.055em;
-  line-height: 0.85;
+/* Custom wordmark (inline SVG). Height sets its size; width follows the 340:40 viewBox. */
+[data-d="instrument"] .mh-logo {
+  display: block;
+  line-height: 0;
   color: #f4efe3;
-  text-shadow:
-    0 -1px 0 rgb(0 0 0 / 0.9),
-    0 1px 0 rgb(255 255 255 / 0.07);
+}
+
+[data-d="instrument"] .mh-logo svg {
+  display: block;
+  height: clamp(1.75rem, 8.4vw, 2.75rem);
+  width: auto;
+  overflow: visible;
+  filter: drop-shadow(0 1px 0 rgb(255 255 255 / 0.06)) drop-shadow(0 -1px 0 rgb(0 0 0 / 0.9));
+}
+
+/* The needle reads BMI: -135deg (empty) to +135deg (BMI 42), set by the page as --needle. */
+[data-d="instrument"] .logo-needle {
+  fill: var(--signal);
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transform: rotate(var(--needle, -135deg));
+  transition: transform 0.9s cubic-bezier(0.34, 1.45, 0.64, 1);
+  filter: drop-shadow(0 0 3px rgb(255 95 31 / 0.8));
+}
+
+[data-d="instrument"] .logo-hub {
+  fill: var(--signal);
 }
 
 [data-d="instrument"] .mh-model {
-  align-self: flex-start;
-  margin-top: 0.15rem;
+  margin-top: -0.1rem;
   padding: 0.22rem 0.42rem 0.18rem;
   border-radius: 3px;
   background: var(--signal);
@@ -75,18 +91,7 @@ html[data-d="instrument"] {
   box-shadow: 0 0 18px -4px rgb(255 95 31 / 0.7);
 }
 
-[data-d="instrument"] .mh-legend {
-  margin-top: 0.7rem;
-  padding-left: calc(0.6rem + 0.7rem);
-  font-family: var(--mono);
-  font-size: 0.6rem;
-  text-transform: uppercase;
-  letter-spacing: 0.2em;
-  color: var(--ink-3);
-}
-
 /* Small silkscreen text stays legible where the background trace passes behind it. */
-[data-d="instrument"] .mh-legend,
 [data-d="instrument"] .mh-spec {
   text-shadow:
     0 0 3px var(--page-bg),

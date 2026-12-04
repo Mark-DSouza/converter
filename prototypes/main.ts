@@ -149,6 +149,9 @@ function renderBmi(report: BmiReport | null) {
   hint.hidden = report !== null;
   result.hidden = report === null;
   background.setTint(report ? TINTS[report.who] : null);
+  // The logo's gauge needle sweeps 270° across the same scale as the BMI card.
+  const needle = report ? -135 + (toPercent(report.bmi) / 100) * 270 : -135;
+  document.documentElement.style.setProperty("--needle", `${needle.toFixed(1)}deg`);
   if (!report) return;
   const shown = formatValue(report.bmi);
   value.textContent = shown;
