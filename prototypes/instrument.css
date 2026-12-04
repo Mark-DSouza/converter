@@ -17,7 +17,7 @@ html[data-d="instrument"] {
 }
 
 /* Masthead: the device's nameplate. Custom SVG wordmark with a gauge for the O,
-   model badge, spec block, and a calibration ruler in place of a plain rule. */
+   model badge, and a calibration ruler in place of a plain rule. */
 [data-d="instrument"] .masthead {
   display: flex;
   flex-wrap: wrap;
@@ -91,14 +91,6 @@ html[data-d="instrument"] {
   box-shadow: 0 0 18px -4px rgb(255 95 31 / 0.7);
 }
 
-/* Small silkscreen text stays legible where the background trace passes behind it. */
-[data-d="instrument"] .mh-spec {
-  text-shadow:
-    0 0 3px var(--page-bg),
-    0 0 8px var(--page-bg),
-    0 0 14px var(--page-bg);
-}
-
 /* Ruler ticks: minor every 8px, major every 80px, on a hairline baseline. */
 [data-d="instrument"] .mh-ruler {
   position: relative;
@@ -140,42 +132,6 @@ html[data-d="instrument"] {
   0% { transform: translateX(-100%); opacity: 1; }
   80% { opacity: 1; }
   100% { transform: translateX(290%); opacity: 0; }
-}
-
-[data-d="instrument"] .led {
-  flex: none;
-  width: 0.6rem;
-  height: 0.6rem;
-  border-radius: 50%;
-  background: var(--signal);
-  box-shadow: 0 0 0 3px var(--signal-soft), 0 0 14px 2px rgb(255 95 31 / 0.55);
-}
-
-[data-d="instrument"].pulse .led {
-  animation: inst-led 0.6s ease-out;
-}
-
-@keyframes inst-led {
-  0% { box-shadow: 0 0 0 3px var(--signal-soft), 0 0 28px 8px rgb(255 120 60 / 0.95); background: #ffb08a; }
-  100% { box-shadow: 0 0 0 3px var(--signal-soft), 0 0 14px 2px rgb(255 95 31 / 0.55); }
-}
-
-[data-d="instrument"] .mh-spec {
-  display: flex;
-  gap: 1.5rem;
-  font-family: var(--mono);
-  font-size: 0.62rem;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-}
-
-[data-d="instrument"] .mh-spec dt {
-  color: var(--ink-3);
-}
-
-[data-d="instrument"] .mh-spec dd {
-  color: var(--ink-2);
-  margin-top: 0.2rem;
 }
 
 /* A module: brushed dark panel with four screws. */
