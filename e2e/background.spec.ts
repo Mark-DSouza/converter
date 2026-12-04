@@ -212,9 +212,9 @@ test.describe("reacting to the app", () => {
     await page.waitForTimeout(500);
 
     const handling = await page.evaluate(() => (window as unknown as { handling: number[] }).handling);
-    expect(handling.length).toBeGreaterThan(0);
-    // Under the browser's long-task line, so typing never holds up the page.
-    expect(Math.max(...handling)).toBeLessThan(50);
+    // Under the browser's long-task line, so typing never holds up the page. (Events handled
+    // faster than the observer's 16 ms floor aren't reported at all.)
+    expect(Math.max(0, ...handling)).toBeLessThan(50);
   });
 
   test("without WebGL a value sends no pulse", async ({ browser }) => {

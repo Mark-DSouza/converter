@@ -8,10 +8,10 @@
  * draws only the traces, on a transparent canvas, so the graticule and vignette stay CSS.
  */
 
+import type { WhoCategory } from "./conversions";
+
 const VERTEX = `attribute vec2 a_pos;
 void main() { gl_Position = vec4(a_pos, 0.0, 1.0); }`;
-
-import type { WhoCategory } from "./conversions";
 
 /** How long a conversion's burst takes to cross the screen; then it is gone. */
 const PULSE_SECONDS = 1.6;
@@ -41,15 +41,24 @@ vec2 wave(float x, float t) {
   return vec2(12.0 * cos(a) + 5.4 * cos(b), -12.0 * K * sin(a) - 16.2 * K * sin(b));
 }
 
+const float BURST_HEIGHT = 28.0;  // px at the start: inside the gap under the logo
+const float BURST_SPREAD = 60.0;  // px: the packet's half-width, roughly
+const float BURST_K = 0.11;       // ripples about 57 px apart
+const float BURST_FADE = 1.6;     // per second: down to a fifth of its height by the far edge
+
 // A conversion's burst: a short wave packet that runs along the trace from left to right and
-// dies away. Returns height and slope at x, both 0 when no burst is running.
+// dies away. It starts and ends two spreads off screen, so it never pops in or out. Returns
+// height and slope at x, both 0 when no burst is running.
 vec2 burst(float x) {
   if (u_pulse < 0.0) return vec2(0.0);
-  float width = u_res.x / u_scale;
-  float u = x - (u_pulse / PULSE_SECONDS * (width + 240.0) - 120.0);
-  float envelope = 28.0 * exp(-u_pulse * 1.6) * exp(-u * u / 3600.0);
-  float k = 0.11;
-  return envelope * vec2(sin(k * u), k * cos(k * u) - u / 1800.0 * sin(k * u));
+  float offScreen = 2.0 * BURST_SPREAD;
+  float travel = u_res.x / u_scale + 2.0 * offScreen;
+  float u = x - (u_pulse / PULSE_SECONDS * travel - offScreen);
+  // A Gaussian envelope times a sine; the slope is that product's derivative.
+  float s2 = BURST_SPREAD * BURST_SPREAD;
+  float envelope = BURST_HEIGHT * exp(-u_pulse * BURST_FADE) * exp(-u * u / s2);
+  float ripple = sin(BURST_K * u);
+  return envelope * vec2(ripple, BURST_K * cos(BURST_K * u) - 2.0 * u / s2 * ripple);
 }
 
 // Opacity of one trace at p: the three strokes in trace.svg (a 2 px core, a 4 px stroke
@@ -115,7 +124,11 @@ const CATEGORY_HUES: Record<WhoCategory, number> = {
   "Obese II": 0,
   "Obese III": 335,
 };
-/** How far a BMI category moves the trace's hue towards its own: a nudge, not a recolour. */
+/**
+ * How far a BMI category moves the trace's hue towards its own: a nudge, not a recolour. At
+ * 0.3 even the amber and red categories leave the trace yellow-green; much more and it would
+ * turn orange, the colour ADR 0001 keeps for what you interact with.
+ */
 const TINT_STRENGTH = 0.3;
 /** How long the tint takes to come in or clear, in seconds. */
 const TINT_SECONDS = 0.8;
@@ -142,11 +155,9 @@ function nudgeHue([r, g, b]: Rgb, hue: number, amount: number): Rgb {
   return [channel(0), channel(8), channel(4)];
 }
 
-const mixRgb = (a: Rgb, b: Rgb, t: number): Rgb => [
-  a[0] + (b[0] - a[0]) * t,
-  a[1] + (b[1] - a[1]) * t,
-  a[2] + (b[2] - a[2]) * t,
-];
+function mixRgb(a: Rgb, b: Rgb, t: number): Rgb {
+  return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+}
 
 /** The running background, for the app to react through. */
 export interface BackgroundShader {
@@ -159,6 +170,7 @@ export interface BackgroundShader {
 /**
  * Starts the animated background in `backdrop`, unless the visitor prefers reduced motion
  * or WebGL is unavailable, in which case the static frame stays and this returns null.
+ * Never throws.
  */
 export function startBackgroundShader(backdrop: HTMLElement): BackgroundShader | null {
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
