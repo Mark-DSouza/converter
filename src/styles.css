@@ -60,6 +60,10 @@
   --tick-major: #8f8a7d;
   --tick-mid: #aaa598;
   --tick-minor: #c4bfb2;
+  --band: #e0ddd2;
+  --band-edge: #f1efe8;
+  --band-lit-ink: #962e05;
+  --marker-glow: 0 0 6px rgb(185 58 8 / 0.35);
   --logo-shadow: drop-shadow(0 1px 0 rgb(255 255 255 / 0.8));
   --badge-glow: none;
 
@@ -91,6 +95,10 @@
     --tick-major: #8a8579;
     --tick-mid: #4a4740;
     --tick-minor: #34322d;
+    --band: #1f1e1a;
+    --band-edge: #121210;
+    --band-lit-ink: #ff9566;
+    --marker-glow: 0 0 10px rgb(255 95 31 / 0.8);
     --logo-shadow: drop-shadow(0 1px 0 rgb(255 255 255 / 0.06)) drop-shadow(0 -1px 0 rgb(0 0 0 / 0.9));
     --badge-glow: 0 0 18px -4px rgb(255 95 31 / 0.7);
 
@@ -256,12 +264,14 @@ body {
   stroke-width: 1.8;
 }
 
-/* The needle rests at the gauge's empty end. */
+/* The needle reads the BMI card's scale: -135deg at the empty end (and while the card is
+   blank) to +135deg at BMI 42. main.ts sets --bmi-position, from 0 to 1. */
 .logo-needle {
   fill: var(--signal);
   transform-box: fill-box;
   transform-origin: 50% 100%;
-  transform: rotate(-135deg);
+  transform: rotate(calc(-135deg + var(--bmi-position, 0) * 270deg));
+  transition: transform 0.9s cubic-bezier(0.34, 1.45, 0.64, 1);
 }
 
 .logo-hub {
@@ -530,6 +540,140 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+/* BMI scale: two rows of category bands over a 14–42 ruler, with a marker at the BMI.
+   bmi-card.ts sets --bmi-position, from 0 to 1. */
+.bmi-scale {
+  --label-w: 3.1rem;
+  margin-top: 1.75rem;
+  padding-left: var(--label-w);
+}
+
+.bmi-scale-track {
+  position: relative;
+  display: grid;
+  gap: 4px;
+}
+
+.bmi-scale-row {
+  position: relative;
+  height: 1.35rem;
+}
+
+.bmi-scale-label {
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 0.5rem);
+  transform: translateY(-50%);
+  color: var(--ink-3);
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.bmi-scale-band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  container-type: inline-size;
+  border-right: 2px solid var(--band-edge);
+  background: var(--band);
+  color: var(--ink-3);
+  font-family: var(--font-mono);
+  font-size: 0.55rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: background-color 0.3s, color 0.3s;
+}
+
+.bmi-scale-band:last-child {
+  border-right: 0;
+}
+
+/* A label shows whole or not at all: a band narrower than its label (about 0.36rem a
+   character, plus a sliver of room) hides it, so narrow phones lose the shortest bands' labels. */
+@container (width < 1.6rem) {
+  .bmi-scale-band-label[data-chars="4"] {
+    visibility: hidden;
+  }
+}
+
+@container (width < 1.95rem) {
+  .bmi-scale-band-label[data-chars="5"] {
+    visibility: hidden;
+  }
+}
+
+@container (width < 2.3rem) {
+  .bmi-scale-band-label[data-chars="6"] {
+    visibility: hidden;
+  }
+}
+
+/* The band showing the current category, lit like an indicator. */
+.bmi-scale-band.is-current {
+  background: var(--signal-soft);
+  color: var(--band-lit-ink);
+  box-shadow: inset 0 2px 0 var(--signal);
+}
+
+.bmi-scale-marker {
+  position: absolute;
+  top: -0.5rem;
+  bottom: -0.5rem;
+  left: calc(var(--bmi-position, 0) * 100%);
+  width: 2px;
+  margin-left: -1px;
+  background: var(--signal);
+  box-shadow: var(--marker-glow);
+  transition: left 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.bmi-scale-marker::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-top: 6px solid var(--signal);
+}
+
+.bmi-scale-ruler {
+  position: relative;
+  height: 1.6rem;
+  margin-top: 0.6rem;
+}
+
+.bmi-scale-tick {
+  position: absolute;
+  top: 0;
+  width: 1px;
+  height: 5px;
+  background: var(--tick-minor);
+}
+
+.bmi-scale-tick--major {
+  height: 10px;
+  background: var(--tick-major);
+}
+
+.bmi-scale-tick--major::after {
+  content: attr(data-label);
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding-top: 0.2rem;
+  color: var(--ink-3);
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+}
+
 .bmi-targets {
   display: flex;
   flex-direction: column;
@@ -599,7 +743,11 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .field-control input {
+  /* The scale's marker and the logo's needle jump straight to a new BMI. */
+  .field-control input,
+  .bmi-scale-band,
+  .bmi-scale-marker,
+  .logo-needle {
     transition: none;
   }
 }

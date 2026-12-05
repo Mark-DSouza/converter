@@ -34,10 +34,17 @@ const pulsing =
     if (value !== null) background?.pulse();
   };
 
-// BMI card: fed by the Weight and Height cards' shared values. Its category tints the trace.
-const bmi = bmiCard(requireElement(document, "#bmi-card", HTMLElement), (category) => {
-  bmiCategory = category;
-  background?.setTint(category);
+// The logo's gauge needle reads the BMI on the card's scale, and rests at the empty end
+// while the card is blank.
+const logoNeedle = requireElement(document, ".logo-needle", SVGRectElement);
+
+// BMI card: fed by the Weight and Height cards' shared values. Its category tints the trace,
+// and its position on the scale moves the logo's needle.
+const bmi = bmiCard(requireElement(document, "#bmi-card", HTMLElement), (reading) => {
+  bmiCategory = reading?.who ?? null;
+  background?.setTint(bmiCategory);
+  if (reading) logoNeedle.style.setProperty("--bmi-position", String(reading.position));
+  else logoNeedle.style.removeProperty("--bmi-position");
 });
 
 // Weight card: shared unit kg.
