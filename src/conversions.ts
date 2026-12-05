@@ -222,8 +222,8 @@ function classify<Category extends string>(bmi: number, table: Classification<Ca
 }
 
 /** The ends of the BMI card's scale, which the logo's gauge needle also reads. */
-const SCALE_MIN = 14;
-const SCALE_MAX = 42;
+export const BMI_SCALE_MIN = 14;
+export const BMI_SCALE_MAX = 42;
 
 /**
  * Where a BMI sits on the 14–42 scale, from 0 (the left end) to 1 (the right end). A BMI
@@ -231,8 +231,8 @@ const SCALE_MAX = 42;
  * categories, so a BMI shown as 25.00 sits exactly on the edge where Overweight starts.
  */
 export function bmiScalePosition(bmi: number): number {
-  const clamped = Math.min(Math.max(roundToHundredths(bmi), SCALE_MIN), SCALE_MAX);
-  return (clamped - SCALE_MIN) / (SCALE_MAX - SCALE_MIN);
+  const clamped = Math.min(Math.max(roundToHundredths(bmi), BMI_SCALE_MIN), BMI_SCALE_MAX);
+  return (clamped - BMI_SCALE_MIN) / (BMI_SCALE_MAX - BMI_SCALE_MIN);
 }
 
 /** A category's stretch of the scale, as positions from 0 to 1. */
@@ -242,17 +242,17 @@ export interface BmiScaleBand<Category extends string> {
   end: number;
 }
 
-function bands<Category extends string>(table: Classification<Category>): BmiScaleBand<Category>[] {
+function scaleBandsFor<Category extends string>(table: Classification<Category>): BmiScaleBand<Category>[] {
   return table.map(([lowerBound, category], i) => ({
     category,
     start: bmiScalePosition(lowerBound),
-    end: bmiScalePosition(table[i + 1]?.[0] ?? SCALE_MAX),
+    end: bmiScalePosition(table[i + 1]?.[0] ?? BMI_SCALE_MAX),
   }));
 }
 
 /** The WHO and Asian categories laid along the scale; the outer bands run to its ends. */
 export function bmiScaleBands(): { who: BmiScaleBand<WhoCategory>[]; asian: BmiScaleBand<AsianCategory>[] } {
-  return { who: bands(WHO), asian: bands(ASIAN) };
+  return { who: scaleBandsFor(WHO), asian: scaleBandsFor(ASIAN) };
 }
 
 /** The weight at which BMI would reach a given whole number, at the same height. */

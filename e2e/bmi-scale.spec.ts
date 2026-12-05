@@ -61,8 +61,10 @@ test("the scale is absent from the accessibility tree, and the BMI outputs read 
   const p = page$(page);
   await p.kg.fill("72");
   await p.metres.fill("1.73");
+  // deep-equal: any extra node anywhere in the card (a leaked band label, say) fails the match.
   await expect(p.bmi).toMatchAriaSnapshot(`
     - region "BMI":
+      - /children: deep-equal
       - heading "BMI" [level=2]
       - term: BMI
       - definition:

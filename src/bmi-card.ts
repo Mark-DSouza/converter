@@ -1,10 +1,13 @@
 import {
+  BMI_SCALE_MAX,
+  BMI_SCALE_MIN,
   bmiReport,
   bmiScaleBands,
   bmiScalePosition,
   formatDifference,
   formatValue,
   kgToLb,
+  type AsianCategory,
   type BmiScaleBand,
   type BmiTarget,
   type WhoCategory,
@@ -63,7 +66,9 @@ function targetLine(direction: Direction, target: BmiTarget): (Node | string)[] 
 }
 
 /** Short band labels. A band too narrow for its label shows none (see styles.css). */
-const BAND_LABELS: Record<string, string> = {
+type BandCategory = WhoCategory | AsianCategory;
+
+const BAND_LABELS: Record<BandCategory, string> = {
   Underweight: "Under",
   Normal: "Normal",
   Overweight: "Over",
@@ -73,8 +78,11 @@ const BAND_LABELS: Record<string, string> = {
 };
 
 /** Lays a classification's bands along a scale row, and returns them by category. */
-function drawBands(row: HTMLElement, bands: readonly BmiScaleBand<string>[]): Map<string, HTMLElement> {
-  const drawn = new Map<string, HTMLElement>();
+function drawBands<Category extends BandCategory>(
+  row: HTMLElement,
+  bands: readonly BmiScaleBand<Category>[],
+): Map<Category, HTMLElement> {
+  const drawn = new Map<Category, HTMLElement>();
   for (const { category, start, end } of bands) {
     const band = document.createElement("span");
     band.className = "bmi-scale-band";
@@ -82,7 +90,7 @@ function drawBands(row: HTMLElement, bands: readonly BmiScaleBand<string>[]): Ma
     band.style.width = `${(end - start) * 100}%`;
     const label = document.createElement("span");
     label.className = "bmi-scale-band-label";
-    label.textContent = BAND_LABELS[category] ?? category;
+    label.textContent = BAND_LABELS[category];
     // The stylesheet hides a label whole, by its length, when its band is too narrow for it.
     label.dataset.chars = String(label.textContent.length);
     band.append(label);
@@ -92,9 +100,9 @@ function drawBands(row: HTMLElement, bands: readonly BmiScaleBand<string>[]): Ma
   return drawn;
 }
 
-/** A tick at every whole BMI from 15 to 41, numbered every 5. */
+/** A tick at every whole BMI inside the scale's ends, numbered every 5. */
 function drawRuler(ruler: HTMLElement): void {
-  for (let bmi = 15; bmi <= 41; bmi++) {
+  for (let bmi = BMI_SCALE_MIN + 1; bmi < BMI_SCALE_MAX; bmi++) {
     const tick = document.createElement("span");
     tick.className = bmi % 5 === 0 ? "bmi-scale-tick bmi-scale-tick--major" : "bmi-scale-tick";
     tick.style.left = `${bmiScalePosition(bmi) * 100}%`;
@@ -104,7 +112,7 @@ function drawRuler(ruler: HTMLElement): void {
 }
 
 /** Lights the one band showing the current category. */
-function light(bands: Map<string, HTMLElement>, category: string): void {
+function lightCurrentBand<Category extends BandCategory>(bands: Map<Category, HTMLElement>, category: Category): void {
   for (const [name, band] of bands) band.classList.toggle("is-current", name === category);
 }
 
@@ -149,8 +157,8 @@ export function bmiCard(card: HTMLElement, onReading: (reading: BmiReading | nul
     }
     const position = bmiScalePosition(report.bmi);
     scale.style.setProperty("--bmi-position", String(position));
-    light(whoBands, report.who);
-    light(asianBands, report.asian);
+    lightCurrentBand(whoBands, report.who);
+    lightCurrentBand(asianBands, report.asian);
     onReading({ who: report.who, position });
   };
 
