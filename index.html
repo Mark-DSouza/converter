@@ -142,6 +142,17 @@
               <dd><output data-bmi-asian aria-live="off" aria-labelledby="bmi-asian-label"></output></dd>
             </div>
           </dl>
+          <!-- Category scale: WHO and Asian bands on a 14–42 ruler, with a marker at the BMI.
+               Decorative: the outputs above and below carry the meaning. Bands and ticks are
+               drawn by bmi-card.ts. -->
+          <div class="bmi-scale" aria-hidden="true" data-bmi-scale>
+            <div class="bmi-scale-track" data-bmi-scale-track>
+              <div class="bmi-scale-row" data-bmi-scale-row="who"><span class="bmi-scale-label">WHO</span></div>
+              <div class="bmi-scale-row" data-bmi-scale-row="asian"><span class="bmi-scale-label">Asian</span></div>
+              <div class="bmi-scale-marker" data-bmi-scale-marker></div>
+            </div>
+            <div class="bmi-scale-ruler" data-bmi-scale-ruler></div>
+          </div>
           <ul class="bmi-targets">
             <li><output data-bmi-per-point aria-live="off" aria-label="One BMI point"></output></li>
             <li><output data-bmi-down aria-live="off" aria-label="Next BMI down"></output></li>
