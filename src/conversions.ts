@@ -141,15 +141,21 @@ export type Race = (typeof RACES)[number][0];
 export interface FinishTime {
   race: Race;
   seconds: number;
-  /** This race's time as a fraction of the marathon's, the longest: 0 to 1. */
-  share: number;
+}
+
+/** Finish times from the full-precision pace, so 8:00 /mi gives a 24:51 5K, not 4:58 × 5. */
+export function paceReport(secondsPerKm: number): FinishTime[] {
+  return RACES.map(([race, km]) => ({ race, seconds: secondsPerKm * km }));
 }
 
 const LONGEST_RACE_KM = Math.max(...RACES.map(([, km]) => km));
 
-/** Finish times from the full-precision pace, so 8:00 /mi gives a 24:51 5K, not 4:58 × 5. */
-export function paceReport(secondsPerKm: number): FinishTime[] {
-  return RACES.map(([race, km]) => ({ race, seconds: secondsPerKm * km, share: km / LONGEST_RACE_KM }));
+/**
+ * Each race's distance as a fraction of the marathon's, the longest: 0 to 1. At a held pace
+ * this is also its Finish time against the marathon's, whatever the pace.
+ */
+export function raceShares(): { race: Race; share: number }[] {
+  return RACES.map(([race, km]) => ({ race, share: km / LONGEST_RACE_KM }));
 }
 
 /**

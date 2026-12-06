@@ -713,10 +713,21 @@ body {
   animation: finish-row-in 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--row) * 90ms) backwards;
 }
 
-.finish-times li:nth-child(1) { --row: 0; }
-.finish-times li:nth-child(2) { --row: 1; }
-.finish-times li:nth-child(3) { --row: 2; }
-.finish-times li:nth-child(4) { --row: 3; }
+.finish-times li:nth-child(1) {
+  --row: 0;
+}
+
+.finish-times li:nth-child(2) {
+  --row: 1;
+}
+
+.finish-times li:nth-child(3) {
+  --row: 2;
+}
+
+.finish-times li:nth-child(4) {
+  --row: 3;
+}
 
 @keyframes finish-row-in {
   from {

@@ -24,7 +24,7 @@ const paceCard = (page: Page) => {
 /** How much of its track each bar fills, from 0 to 1, as drawn right now. */
 async function fillShares(p: ReturnType<typeof paceCard>): Promise<number[]> {
   const shares = [];
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < (await p.bars.count()); i++) {
     const track = (await p.bars.nth(i).boundingBox())!;
     const fill = (await p.fills.nth(i).boundingBox())!;
     shares.push(fill.width / track.width);

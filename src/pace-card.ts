@@ -1,4 +1,4 @@
-import { formatFinishTime, paceReport, type Race } from "./conversions";
+import { formatFinishTime, paceReport, raceShares, type Race } from "./conversions";
 import { requireElement } from "./dom";
 
 export interface PaceCard {
@@ -6,22 +6,20 @@ export interface PaceCard {
   setPace(secondsPerKm: number | null): void;
 }
 
-/** A Finish time's row: its readout, and the decorative bar comparing it with the others. */
-interface FinishRow {
-  output: HTMLOutputElement;
-  barFill: HTMLElement;
-}
-
-/** The Pace card's finish-time list. It shows a prompt until a pace is known. */
+/**
+ * The Pace card's finish-time list. It shows a prompt until a pace is known. Each row's
+ * decorative bar is as long as its race against the marathon, the same at any pace, so the
+ * bars are sized once here.
+ */
 export function paceCard(card: HTMLElement): PaceCard {
   const hint = requireElement(card, "[data-pace-hint]", HTMLParagraphElement);
   const result = requireElement(card, "[data-pace-result]", HTMLUListElement);
-  // Look every race's row up now, so a missing one fails at startup, not on first input.
-  const rows = new Map<Race, FinishRow>(
-    paceReport(0).map(({ race }) => {
-      const output = requireElement(card, `[data-finish="${race}"]`, HTMLOutputElement);
-      const barFill = requireElement(output.parentElement!, "[data-finish-bar-fill]", HTMLElement);
-      return [race, { output, barFill }];
+  // Look every race's elements up now, so a missing one fails at startup, not on first input.
+  const outputs = new Map<Race, HTMLOutputElement>(
+    raceShares().map(({ race, share }) => {
+      const barFill = requireElement(card, `[data-finish-bar-fill="${race}"]`, HTMLElement);
+      barFill.style.setProperty("--share", String(share));
+      return [race, requireElement(card, `[data-finish="${race}"]`, HTMLOutputElement)];
     }),
   );
 
@@ -29,10 +27,8 @@ export function paceCard(card: HTMLElement): PaceCard {
     setPace(secondsPerKm) {
       hint.hidden = secondsPerKm !== null;
       result.hidden = secondsPerKm === null;
-      for (const { race, seconds, share } of secondsPerKm === null ? [] : paceReport(secondsPerKm)) {
-        const { output, barFill } = rows.get(race)!;
-        output.value = formatFinishTime(seconds);
-        barFill.style.setProperty("--share", String(share));
+      for (const { race, seconds } of secondsPerKm === null ? [] : paceReport(secondsPerKm)) {
+        outputs.get(race)!.value = formatFinishTime(seconds);
       }
     },
   };
