@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { freezeAnimations } from "./animation-clock";
+import { afterFrames, freezeAnimations } from "./animation-clock";
 
 // The scroll scale is decorative, with no role or name, so it is found by its hooks.
 const ruler = (page: Page) => page.locator("[data-scroll-scale]");
@@ -37,9 +37,7 @@ async function scrollPageTo(page: Page, y: number | "end"): Promise<void> {
   await page.evaluate((y) => {
     window.scrollTo(0, y === "end" ? document.documentElement.scrollHeight : y);
   }, y);
-  // The scale updates on the frame after the scroll event.
-  await page.evaluate(() => new Promise(requestAnimationFrame));
-  await page.evaluate(() => new Promise(requestAnimationFrame));
+  await afterFrames(page);
 }
 
 /** The glow's top and bottom edges, as fractions of the screen height. */

@@ -13,3 +13,12 @@ export async function freezeAnimations(page: Page): Promise<() => Promise<void>>
     await cdp.send("Animation.setPlaybackRate", { playbackRate: 1 });
   };
 }
+
+/**
+ * Waits until the page has drawn two more frames: enough for work the page queues for its next
+ * frame on an event (the scroll scale following a scroll, a readout's tick) to have run.
+ */
+export async function afterFrames(page: Page): Promise<void> {
+  await page.evaluate(() => new Promise(requestAnimationFrame));
+  await page.evaluate(() => new Promise(requestAnimationFrame));
+}

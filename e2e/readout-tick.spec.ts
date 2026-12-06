@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { freezeAnimations } from "./animation-clock";
+import { afterFrames, freezeAnimations } from "./animation-clock";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("./");
@@ -26,15 +26,15 @@ const page$ = (page: Page) => {
  * Names of the readout animations (tick, roll) running on an element, once a change has had
  * its frame to start them in (readout.ts starts ticks on the next frame).
  */
-const readoutAnimations = (element: Locator) =>
-  element.evaluate(async (el) => {
-    await new Promise(requestAnimationFrame);
-    await new Promise(requestAnimationFrame);
-    return el
+async function readoutAnimations(element: Locator): Promise<string[]> {
+  await afterFrames(element.page());
+  return element.evaluate((el) =>
+    el
       .getAnimations()
       .flatMap((animation) => (animation instanceof CSSAnimation ? [animation.animationName] : []))
-      .filter((name) => name.startsWith("readout-"));
-  });
+      .filter((name) => name.startsWith("readout-")),
+  );
+}
 
 test.describe("with motion", () => {
   test.use({ reducedMotion: "no-preference" });
@@ -61,6 +61,9 @@ test.describe("with motion", () => {
     expect(await readoutAnimations(p.lb)).toEqual([]);
     expect(await p.kg.inputValue()).toBe("72.57");
     expect(await readoutAnimations(p.kg)).not.toEqual([]);
+    // Leaving the field it was typed into doesn't replay the tick it had before.
+    await p.lb.blur();
+    expect(await readoutAnimations(p.lb)).toEqual([]);
   });
 
   test("each of feet and inches ticks only when its own text changes", async ({ page }) => {
@@ -101,8 +104,7 @@ test.describe("under reduced motion", () => {
     expect(await p.lb.inputValue()).toBe("158.73");
     expect(await p.bmi.textContent()).toBe("23.51");
     // Even once the ticks have had their frame to start in.
-    await page.evaluate(() => new Promise(requestAnimationFrame));
-    await page.evaluate(() => new Promise(requestAnimationFrame));
+    await afterFrames(page);
     expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
   });
 });

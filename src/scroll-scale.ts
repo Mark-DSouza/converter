@@ -1,3 +1,6 @@
+// The groove spacing and the glow's place and size at the top of the page are also in styles.css
+// (.side-ruler's 40px mid ticks, --glow-y and --glow-h): change them together.
+
 /** Spacing of the ruler's mid grooves, which stay fixed on screen. The glow crossing one is a detent. */
 const GROOVE_PX = 40;
 /** The glow travels between these fractions of the screen height as the page scrolls top to bottom. */
@@ -35,6 +38,8 @@ export function scrollScaleGlow({
 
 /** Fast flings cross many grooves a second; vibrations closer together than this are dropped, so it stays a tick, not a drone. */
 const MIN_VIBRATION_GAP_MS = 35;
+/** One detent's vibration: a tick, not a buzz. */
+const VIBRATION_MS = 4;
 
 /**
  * Makes the right-edge ruler scroll feedback: its glow tracks the scroll, and each groove the
@@ -56,7 +61,7 @@ export function startScrollScale(ruler: HTMLElement): void {
     const now = performance.now();
     if (!interacted || !("vibrate" in navigator) || now - lastVibration < MIN_VIBRATION_GAP_MS) return;
     lastVibration = now;
-    navigator.vibrate(4);
+    navigator.vibrate(VIBRATION_MS);
   };
 
   const update = () => {
