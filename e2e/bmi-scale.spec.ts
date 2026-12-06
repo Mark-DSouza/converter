@@ -162,7 +162,11 @@ test.describe("with motion", () => {
   test("the marker slides and the needle swings to a new BMI", async ({ page }) => {
     const p = page$(page);
     await showBmi(p, "20");
-    await expect.poll(() => needleAngle(p.needle)).toBeCloseTo(AT_20.angle, 0);
+    // Wait for the swing to end, not for BMI 20's angle: the springy needle passes through
+    // that angle on its way and overshoots it.
+    await expect.poll(() => transitions(p.needle)).toEqual([]);
+    await expect.poll(() => transitions(p.marker)).toEqual([]);
+    expect(await needleAngle(p.needle)).toBeCloseTo(AT_20.angle, 0);
     const thaw = await freezeAnimations(page);
     await p.kg.fill("35");
     // On the first frame of the move both are still at BMI 20, on their way.
