@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatFinishTime, paceReport, pacePerMiToPerKm } from "./conversions";
+import { formatFinishTime, paceReport, pacePerMiToPerKm, raceShares } from "./conversions";
 
 describe("pace report", () => {
   it("lists 5K, 10K, half marathon and marathon in that order", () => {
@@ -21,6 +21,17 @@ describe("pace report", () => {
     expect(seconds[1]).toBeCloseTo(2982.581723, 6);
     expect(seconds[2]).toBeCloseTo(6292.50179, 5);
     expect(seconds[3]).toBeCloseTo(12585.003579, 6);
+  });
+});
+
+describe("race shares", () => {
+  it("gives each race's distance as a share of the marathon's, the longest, in race order", () => {
+    const shares = raceShares();
+    expect(shares.map((entry) => entry.race)).toEqual(["5K", "10K", "Half marathon", "Marathon"]);
+    expect(shares[0]!.share).toBeCloseTo(0.118497, 6); // 5 / 42.195
+    expect(shares[1]!.share).toBeCloseTo(0.236995, 6);
+    expect(shares[2]!.share).toBeCloseTo(0.5, 9);
+    expect(shares[3]!.share).toBe(1);
   });
 });
 

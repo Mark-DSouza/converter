@@ -148,6 +148,16 @@ export function paceReport(secondsPerKm: number): FinishTime[] {
   return RACES.map(([race, km]) => ({ race, seconds: secondsPerKm * km }));
 }
 
+const LONGEST_RACE_KM = Math.max(...RACES.map(([, km]) => km));
+
+/**
+ * Each race's distance as a fraction of the marathon's, the longest: 0 to 1. At a held pace
+ * this is also its Finish time against the marathon's, whatever the pace.
+ */
+export function raceShares(): { race: Race; share: number }[] {
+  return RACES.map(([race, km]) => ({ race, share: km / LONGEST_RACE_KM }));
+}
+
 /**
  * Display rule for a finish time: whole seconds, m:ss under an hour and h:mm:ss
  * from an hour, with hours counting past 24. Rounds first, so 59:59.5 reads 1:00:00.
