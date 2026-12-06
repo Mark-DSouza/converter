@@ -22,14 +22,19 @@ const page$ = (page: Page) => {
   };
 };
 
-/** Names of the readout animations (tick, roll) running on an element right now. */
+/**
+ * Names of the readout animations (tick, roll) running on an element, once a change has had
+ * its frame to start them in (readout.ts starts ticks on the next frame).
+ */
 const readoutAnimations = (element: Locator) =>
-  element.evaluate((el) =>
-    el
+  element.evaluate(async (el) => {
+    await new Promise(requestAnimationFrame);
+    await new Promise(requestAnimationFrame);
+    return el
       .getAnimations()
       .flatMap((animation) => (animation instanceof CSSAnimation ? [animation.animationName] : []))
-      .filter((name) => name.startsWith("readout-")),
-  );
+      .filter((name) => name.startsWith("readout-"));
+  });
 
 test.describe("with motion", () => {
   test.use({ reducedMotion: "no-preference" });
@@ -95,6 +100,9 @@ test.describe("under reduced motion", () => {
     await p.kmMinutes.fill("5");
     expect(await p.lb.inputValue()).toBe("158.73");
     expect(await p.bmi.textContent()).toBe("23.51");
+    // Even once the ticks have had their frame to start in.
+    await page.evaluate(() => new Promise(requestAnimationFrame));
+    await page.evaluate(() => new Promise(requestAnimationFrame));
     expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
   });
 });
