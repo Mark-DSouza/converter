@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { freezeAnimations } from "./animation-clock";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("./");
@@ -136,20 +137,6 @@ test("the heading's accessible name is still Converter with the needle moved", a
   await showBmi(p, "35");
   await expect(p.heading).toHaveAccessibleName("Converter");
 });
-
-/**
- * Stops the page's animation clock, so a CSS transition that starts stays at its first frame
- * however slowly the test reads it (software WebGL keeps the main thread busy). Returns a
- * function that starts the clock again.
- */
-async function freezeAnimations(page: Page): Promise<() => Promise<void>> {
-  const cdp = await page.context().newCDPSession(page);
-  await cdp.send("Animation.enable");
-  await cdp.send("Animation.setPlaybackRate", { playbackRate: 0 });
-  return async () => {
-    await cdp.send("Animation.setPlaybackRate", { playbackRate: 1 });
-  };
-}
 
 // BMI 20 sits 6/28 along the scale; the needle is then at −135° + 270° × 6/28.
 const AT_20 = { position: 6 / 28, angle: -135 + (270 * 6) / 28 };

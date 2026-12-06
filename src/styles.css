@@ -703,14 +703,29 @@ body {
   list-style: none;
 }
 
+/* Each row: the race and its time, then a bar comparing the time with the marathon's. The rows
+   come in one after another each time the list appears (it is display: none while hidden). */
 .finish-times li {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: 1fr auto;
   align-items: baseline;
-  gap: var(--space-4);
+  gap: 0.15rem var(--space-4);
+  animation: finish-row-in 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--row) * 90ms) backwards;
 }
 
-.finish-times span {
+.finish-times li:nth-child(1) { --row: 0; }
+.finish-times li:nth-child(2) { --row: 1; }
+.finish-times li:nth-child(3) { --row: 2; }
+.finish-times li:nth-child(4) { --row: 3; }
+
+@keyframes finish-row-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.4rem);
+  }
+}
+
+.finish-race {
   color: var(--ink-3);
   font-family: var(--font-mono);
   font-size: 0.68rem;
@@ -723,6 +738,33 @@ body {
   font-weight: 600;
   letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
+}
+
+/* A recessed track, filled in orange to the race's share of the marathon's time. */
+.finish-bar {
+  grid-column: 1 / -1;
+  height: 6px;
+  margin-bottom: 0.35rem;
+  border-radius: 1px;
+  background: var(--band);
+  box-shadow: var(--well-shadow);
+}
+
+.finish-bar-fill {
+  display: block;
+  width: calc(var(--share, 0) * 100%);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--signal);
+  box-shadow: var(--marker-glow);
+  transform-origin: left;
+  animation: finish-bar-grow 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--row) * 90ms + 80ms) backwards;
+}
+
+@keyframes finish-bar-grow {
+  from {
+    transform: scaleX(0);
+  }
 }
 
 .nowrap {
@@ -749,5 +791,11 @@ body {
   .bmi-scale-marker,
   .logo-needle {
     transition: none;
+  }
+
+  /* The finish times come in all at once, bars already full. */
+  .finish-times li,
+  .finish-bar-fill {
+    animation: none;
   }
 }

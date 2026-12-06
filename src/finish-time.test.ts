@@ -14,6 +14,16 @@ describe("pace report", () => {
     expect(seconds[3]).toBeCloseTo(12658.5, 9);
   });
 
+  it("gives each race's time as a share of the marathon's, the longest", () => {
+    for (const pace of [180, 300, 2400]) {
+      const shares = paceReport(pace).map((finish) => finish.share);
+      expect(shares[0]).toBeCloseTo(0.118497, 6); // 5 / 42.195
+      expect(shares[1]).toBeCloseTo(0.236995, 6);
+      expect(shares[2]).toBeCloseTo(0.5, 9);
+      expect(shares[3]).toBe(1);
+    }
+  });
+
   it("uses the full-precision pace, not the rounded one shown", () => {
     // 8:00 /mi is shown as 4:58 /km, but 4:58 × 5 would give 24:50.
     const seconds = paceReport(pacePerMiToPerKm(480)).map((finish) => finish.seconds);
