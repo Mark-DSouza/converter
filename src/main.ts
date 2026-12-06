@@ -17,6 +17,7 @@ import type { BackgroundShader } from "./background-shader";
 import { requireElement } from "./dom";
 import { linkMeasurementSides, singleInputSide, type MeasurementSide } from "./measurement-input";
 import { paceCard } from "./pace-card";
+import { startScrollScale } from "./scroll-scale";
 
 const input = (id: string) => requireElement(document, `#${id}`, HTMLInputElement);
 const same = (value: number) => value;
@@ -98,6 +99,9 @@ linkMeasurementSides(
   paceSide("pace-mi", pacePerMiToPerKm, pacePerKmToPerMi),
   pulsing(pace.setPace),
 );
+
+// Scroll scale: the right-edge ruler's glow tracks the scroll.
+startScrollScale(requireElement(document, "[data-scroll-scale]", HTMLElement));
 
 // Animated background: loaded and started once the page has painted and gone idle, so it
 // never delays first paint. The static frame shows until then, and for good when it can't run.

@@ -13,6 +13,7 @@ import {
   type WhoCategory,
 } from "./conversions";
 import { requireElement } from "./dom";
+import { showReadout } from "./readout";
 
 export interface BmiCard {
   /** Current weight in kg, or null when the Weight card has no usable value. */
@@ -144,7 +145,7 @@ export function bmiCard(card: HTMLElement, onReading: (reading: BmiReading | nul
     const report = heightM === null || weightKg === null ? null : bmiReport({ heightM, weightKg });
     hint.hidden = report !== null;
     result.hidden = report === null;
-    value.value = report ? formatValue(report.bmi) : "";
+    showReadout(value, report ? formatValue(report.bmi) : "");
     who.value = report?.who ?? "";
     asian.value = report?.asian ?? "";
     perPoint.replaceChildren(...(report ? perPointLine(report.kgPerPoint) : []));

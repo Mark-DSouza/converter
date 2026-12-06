@@ -19,8 +19,12 @@
       <div class="backdrop-trace"></div>
       <div class="backdrop-trace backdrop-trace--low"></div>
     </div>
-    <!-- Calibration scale along the right edge. Decorative. -->
-    <div class="side-ruler" aria-hidden="true"></div>
+    <!-- Calibration scale along the right edge, with an orange glow that tracks the scroll.
+         Decorative. -->
+    <div class="side-ruler" aria-hidden="true" data-scroll-scale>
+      <span class="side-ruler-halo"></span>
+      <span class="side-ruler-lit"><span class="side-ruler-glow" data-scroll-glow></span></span>
+    </div>
     <header class="app-header">
       <h1 class="app-logo">
         <!-- Wordmark on a 40-unit cap grid. Four letters are instruments: C protractor,

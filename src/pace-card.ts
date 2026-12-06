@@ -1,5 +1,6 @@
 import { formatFinishTime, paceReport, raceShares, type Race } from "./conversions";
 import { requireElement } from "./dom";
+import { showReadout } from "./readout";
 
 export interface PaceCard {
   /** Current pace in seconds per km, or null when neither side has a usable pace. */
@@ -28,7 +29,7 @@ export function paceCard(card: HTMLElement): PaceCard {
       hint.hidden = secondsPerKm !== null;
       result.hidden = secondsPerKm === null;
       for (const { race, seconds } of secondsPerKm === null ? [] : paceReport(secondsPerKm)) {
-        outputs.get(race)!.value = formatFinishTime(seconds);
+        showReadout(outputs.get(race)!, formatFinishTime(seconds));
       }
     },
   };
