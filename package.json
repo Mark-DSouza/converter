@@ -20,6 +20,7 @@
     "generate-icons": "pwa-assets-generator"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@playwright/test": "1.65.1",
     "@types/node": "^24.19.2",
     "@vite-pwa/assets-generator": "^2.0.0",
