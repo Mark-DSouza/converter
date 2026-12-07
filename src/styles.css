@@ -210,7 +210,7 @@ body {
   background: var(--ruler-ticks);
 }
 
-@media (min-width: 60rem) {
+@media (width >= 60rem) {
   .side-ruler {
     right: max(1.25rem, env(safe-area-inset-right, 0px));
     width: 22px;
@@ -457,7 +457,7 @@ body {
 
 /* On phones, and in the narrow columns of a smaller desktop, a side with a field group
    gets its own row, so inputs stay wide. */
-@media (max-width: 30rem), (60rem <= width < 78rem) {
+@media (width <= 30rem), (60rem <= width < 78rem) {
   .pair--stack-narrow {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -567,7 +567,7 @@ body {
 }
 
 /* On the narrowest phones, side-by-side readouts give the digits every pixel they can. */
-@media (max-width: 25rem) {
+@media (width <= 25rem) {
   .card {
     padding-inline: 0.9rem;
   }
@@ -881,7 +881,7 @@ body {
 /* Desktop: the device widens into a two-column panel. Each card with results sits beside
    the cards it reads: BMI beside Weight and Height, Pace beside Distance. So reading and
    focus still run Weight → Height → BMI → Distance → Pace, as in the markup. */
-@media (min-width: 60rem) {
+@media (width >= 60rem) {
   :root {
     --max-width: 71rem;
     /* Wide enough to clear the side ruler on both sides, so the panel stays centred. */
@@ -928,9 +928,10 @@ body {
   }
 }
 
-/* Once the columns are wide enough for Height's three fields side by side, the ft + in
-   side gets the room for values like 8.11. Below that, both cards with a field group stack
-   their sides, as on phones (see .pair--stack-narrow). */
+/* From 78rem (about 1250 px) the narrow column is wide enough for Height's three fields
+   side by side, with the ft + in side given the room for values like 8.11. Below that, both
+   cards with a field group stack their sides, as on phones (see .pair--stack-narrow). The
+   60rem and 78rem breakpoints are shared with those rules: change them together. */
 @media (width >= 78rem) {
   #height-card .pair {
     grid-template-columns: minmax(0, 0.85fr) auto minmax(0, 1.4fr);
