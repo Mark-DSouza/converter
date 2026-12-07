@@ -210,7 +210,7 @@ body {
   background: var(--ruler-ticks);
 }
 
-@media (min-width: 60rem) {
+@media (width >= 60rem) {
   .side-ruler {
     right: max(1.25rem, env(safe-area-inset-right, 0px));
     width: 22px;
@@ -455,8 +455,9 @@ body {
   text-transform: uppercase;
 }
 
-/* On phones a side with a field group gets its own row, so inputs stay wide. */
-@media (max-width: 30rem) {
+/* On phones, and in the narrow columns of a smaller desktop, a side with a field group
+   gets its own row, so inputs stay wide. */
+@media (width <= 30rem), (60rem <= width < 78rem) {
   .pair--stack-narrow {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -566,7 +567,7 @@ body {
 }
 
 /* On the narrowest phones, side-by-side readouts give the digits every pixel they can. */
-@media (max-width: 25rem) {
+@media (width <= 25rem) {
   .card {
     padding-inline: 0.9rem;
   }
@@ -874,6 +875,75 @@ body {
 @keyframes finish-bar-grow {
   from {
     transform: scaleX(0);
+  }
+}
+
+/* Desktop: the device widens into a two-column panel. Each card with results sits beside
+   the cards it reads: BMI beside Weight and Height, Pace beside Distance. So reading and
+   focus still run Weight → Height → BMI → Distance → Pace, as in the markup. */
+@media (width >= 60rem) {
+  :root {
+    --max-width: 71rem;
+    /* Wide enough to clear the side ruler on both sides, so the panel stays centred. */
+    --gutter: max(3.5rem, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+    --header-top: 3.5rem;
+    --trace-gap: 4.75rem;
+  }
+
+  .cards {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    grid-template-areas:
+      "weight bmi"
+      "height bmi"
+      "distance pace";
+    grid-template-rows: auto 1fr auto;
+    gap: 1.25rem;
+  }
+
+  #weight-card {
+    grid-area: weight;
+  }
+
+  #height-card {
+    grid-area: height;
+  }
+
+  #bmi-card {
+    grid-area: bmi;
+  }
+
+  #distance-card {
+    grid-area: distance;
+  }
+
+  #pace-card {
+    grid-area: pace;
+  }
+
+  /* Each column is about as wide as a phone, so readouts scale with the column as they
+     do with a phone's width. */
+  .field-control input {
+    font-size: clamp(1.15rem, 2.4vw, 1.9rem);
+  }
+}
+
+/* From 78rem (about 1250 px) the narrow column is wide enough for Height's three fields
+   side by side, with the ft + in side given the room for values like 8.11. Below that, both
+   cards with a field group stack their sides, as on phones (see .pair--stack-narrow). The
+   60rem and 78rem breakpoints are shared with those rules: change them together. */
+@media (width >= 78rem) {
+  #height-card .pair {
+    grid-template-columns: minmax(0, 0.85fr) auto minmax(0, 1.4fr);
+  }
+
+  #height-card .field-control input {
+    padding-inline-end: 2.3rem;
+    font-size: 1.55rem;
+  }
+
+  #height-card .unit {
+    inset-inline-end: 0.6rem;
   }
 }
 
