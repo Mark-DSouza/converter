@@ -6,3 +6,11 @@
 .side-ruler {
   position: absolute;
 }
+
+/* The ruler's glow is sized and placed from the screen height, which a full-page capture
+   changes as it takes the shot, so it would land somewhere different each run. The ticks
+   stay; scroll-scale.spec.ts covers the glow. */
+.side-ruler-halo,
+.side-ruler-lit {
+  display: none;
+}

@@ -1,4 +1,5 @@
 import { parseMeasurement } from "./conversions";
+import { showReadout } from "./readout";
 
 const DISALLOWED = /[^\d.,]/g;
 
@@ -63,9 +64,7 @@ export function linkMeasurementSides(
         rejectDisallowedCharacters(input);
         const value = source.read(source.inputs.map((field) => field.value));
         const shown = value === null ? [] : target.show(value);
-        target.inputs.forEach((field, index) => {
-          field.value = shown[index] ?? "";
-        });
+        target.inputs.forEach((field, index) => showReadout(field, shown[index] ?? ""));
         onChange(value);
       });
     }

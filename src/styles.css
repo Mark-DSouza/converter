@@ -64,6 +64,8 @@
   --band-edge: #f1efe8;
   --band-lit-ink: #962e05;
   --marker-glow: 0 0 6px rgb(185 58 8 / 0.35);
+  --glow-hot: #ff8a4d;
+  --glow-halo: rgb(185 58 8 / 0.35);
   --logo-shadow: drop-shadow(0 1px 0 rgb(255 255 255 / 0.8));
   --badge-glow: none;
 
@@ -99,6 +101,8 @@
     --band-edge: #121210;
     --band-lit-ink: #ff9566;
     --marker-glow: 0 0 10px rgb(255 95 31 / 0.8);
+    --glow-hot: #ffd2bd;
+    --glow-halo: rgb(255 95 31 / 0.55);
     --logo-shadow: drop-shadow(0 1px 0 rgb(255 255 255 / 0.06)) drop-shadow(0 -1px 0 rgb(0 0 0 / 0.9));
     --badge-glow: 0 0 18px -4px rgb(255 95 31 / 0.7);
 
@@ -178,8 +182,24 @@ body {
 }
 
 /* Calibration scale fixed to the right edge, in the side gutter: a major tick every
-   80px, mid every 40px, minor every 8px. */
+   80px, mid every 40px, minor every 8px. The same ticks are drawn on the ruler and mask
+   its glow, so only the ticks light up. */
+.side-ruler,
+.side-ruler-lit {
+  --ruler-ticks:
+    linear-gradient(180deg, var(--ruler-major) 2px, transparent 2px) 100% 0 / 100% 80px repeat-y,
+    linear-gradient(180deg, var(--ruler-mid) 1px, transparent 1px) 100% 0 / 65% 40px repeat-y,
+    linear-gradient(180deg, var(--ruler-minor) 1px, transparent 1px) 100% 0 / 35% 8px repeat-y;
+}
+
+/* scroll-scale.ts sets --glow-y and --glow-h as the page scrolls; these defaults are where
+   the glow sits at the top of the page. */
 .side-ruler {
+  --ruler-major: var(--tick-major);
+  --ruler-mid: var(--tick-mid);
+  --ruler-minor: var(--tick-minor);
+  --glow-y: 4vh;
+  --glow-h: 16vh;
   position: fixed;
   inset-block: 0;
   right: env(safe-area-inset-right, 0px);
@@ -187,16 +207,57 @@ body {
   width: 15px;
   pointer-events: none;
   border-right: 1px solid var(--line);
-  background:
-    linear-gradient(180deg, var(--tick-major) 2px, transparent 2px) 100% 0 / 100% 80px repeat-y,
-    linear-gradient(180deg, var(--tick-mid) 1px, transparent 1px) 100% 0 / 65% 40px repeat-y,
-    linear-gradient(180deg, var(--tick-minor) 1px, transparent 1px) 100% 0 / 35% 8px repeat-y;
+  background: var(--ruler-ticks);
 }
 
 @media (min-width: 60rem) {
   .side-ruler {
     right: max(1.25rem, env(safe-area-inset-right, 0px));
     width: 22px;
+  }
+}
+
+.side-ruler-lit {
+  --ruler-major: #000;
+  --ruler-mid: #000;
+  --ruler-minor: #000;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  mask: var(--ruler-ticks);
+}
+
+/* The glow: hottest at its centre, fading out above and below. */
+.side-ruler-glow,
+.side-ruler-halo {
+  position: absolute;
+  top: 0;
+  height: var(--glow-h);
+  transform: translateY(var(--glow-y));
+  will-change: transform;
+}
+
+.side-ruler-glow {
+  inset-inline: 0;
+  background: linear-gradient(180deg, transparent, var(--signal) 30%, var(--glow-hot) 50%, var(--signal) 70%, transparent);
+}
+
+/* A soft unmasked bloom beside the lit ticks, so it reads as light rather than paint. */
+.side-ruler-halo {
+  left: -18px;
+  right: -2px;
+  background: radial-gradient(ellipse 50% 50% at 70% 50%, var(--glow-halo), transparent 70%);
+}
+
+/* Each groove the glow crosses flares it, like a detent (scroll-scale.ts). */
+.side-ruler.is-flaring .side-ruler-glow,
+.side-ruler.is-flaring .side-ruler-halo {
+  animation: scroll-scale-flare 0.24s ease-out;
+}
+
+@keyframes scroll-scale-flare {
+  from {
+    filter: brightness(2.2);
   }
 }
 
@@ -450,6 +511,44 @@ body {
   outline-offset: 2px;
   border-color: var(--signal);
   box-shadow: var(--well-shadow), 0 0 0 5px var(--signal-soft);
+}
+
+/* A computed readout ticks as its value changes (readout.ts): it lights orange and settles.
+   An output's digits also roll up into place; an input can't move its text without moving
+   its well, so it only lights. The value itself is already final. */
+.field-control input.is-ticking {
+  animation: readout-tick 0.45s ease-out;
+}
+
+/* The field being typed into never ticks, even straight after it was the converted side. */
+.field-control input:focus {
+  animation: none;
+}
+
+.bmi-result-main output,
+.finish-times output {
+  display: inline-block;
+}
+
+.bmi-result-main output.is-ticking,
+.finish-times output.is-ticking {
+  animation:
+    readout-tick 0.45s ease-out,
+    readout-roll 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes readout-tick {
+  from {
+    color: var(--signal);
+    text-shadow: 0 0 0.5em var(--signal-soft);
+  }
+}
+
+@keyframes readout-roll {
+  from {
+    opacity: 0.3;
+    transform: translateY(0.25em);
+  }
 }
 
 .unit {
@@ -807,6 +906,13 @@ body {
   /* The finish times come in all at once, bars already full. */
   .finish-times li,
   .finish-bar-fill {
+    animation: none;
+  }
+
+  /* Readouts change value instantly. */
+  .field-control input.is-ticking,
+  .bmi-result-main output.is-ticking,
+  .finish-times output.is-ticking {
     animation: none;
   }
 }
