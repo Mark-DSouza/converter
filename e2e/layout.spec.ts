@@ -92,3 +92,15 @@ test("with every card filled there is no sideways scrolling from 320 px to wide 
     expect(await sidewaysOverflow(page), `${width} px`).toBeLessThanOrEqual(0);
   }
 });
+
+test("on a 320 px phone with every card filled, no BMI category scrolls the page sideways", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await fillEveryCard(page);
+  const kilograms = region(page, "Weight").getByLabel("Kilograms");
+  for (const [kg, who] of [["130", "Obese III"], ["50", "Underweight"], ["90", "Overweight"]] as const) {
+    await kilograms.fill(kg);
+    await kilograms.blur();
+    await expect(region(page, "BMI").getByLabel("WHO", { exact: true })).toHaveText(who);
+    expect(await sidewaysOverflow(page), who).toBeLessThanOrEqual(0);
+  }
+});
