@@ -88,3 +88,10 @@ test("stores no user data on the device", async ({ page }) => {
   await expect(page.getByRole("region", { name: "Weight" }).getByLabel("Kilograms")).toHaveValue("");
   await expect(page.getByRole("region", { name: "Height" }).getByLabel("Metres")).toHaveValue("");
 });
+
+test("declares converter.markdsouza.dev as the canonical URL", async ({ page }) => {
+  await page.goto("./");
+  const canonical = page.locator('head link[rel="canonical"]');
+  await expect(canonical).toHaveCount(1);
+  await expect(canonical).toHaveAttribute("href", "https://converter.markdsouza.dev/");
+});
