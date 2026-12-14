@@ -2,8 +2,14 @@
 import { defineConfig, type Plugin } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 
-// Served from https://mark-dsouza.github.io/converter/
-const BASE = "/converter/";
+/**
+ * Where the app is served, from BASE_PATH (default "/"). The canonical host,
+ * https://converter.markdsouza.dev/, serves it from "/"; the GitHub Pages
+ * mirror, https://mark-dsouza.github.io/converter/, builds with
+ * BASE_PATH=/converter/. playwright.config.ts reads the same variable and
+ * default, so the tests always point at where the build expects to live.
+ */
+const BASE = process.env.BASE_PATH || "/";
 
 /**
  * Single source for the PWA's colours: the manifest and the page's
