@@ -1,5 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 
+/** Where the build under test is served: the same variable and default as vite.config.ts and playwright.config.ts. */
+const BASE_PATH = process.env.BASE_PATH || "/";
+
 /** Waits until a service worker controls the page (first load installs it; a reload hands control over). */
 async function controlledByServiceWorker(page: Page) {
   await page.goto("./");
@@ -8,7 +11,7 @@ async function controlledByServiceWorker(page: Page) {
   await expect.poll(() => page.evaluate(() => navigator.serviceWorker.controller !== null)).toBe(true);
 }
 
-test("serves a web app manifest under /converter/ with installable icons", async ({ page, request }) => {
+test("serves a web app manifest scoped to the base path with installable icons", async ({ page, request }) => {
   await page.goto("./");
   const href = await page.locator('link[rel="manifest"]').getAttribute("href");
   expect(href).toBeTruthy();
@@ -20,8 +23,8 @@ test("serves a web app manifest under /converter/ with installable icons", async
   expect(manifest).toMatchObject({
     name: "Converter",
     short_name: "Converter",
-    start_url: "/converter/",
-    scope: "/converter/",
+    start_url: BASE_PATH,
+    scope: BASE_PATH,
     display: "standalone",
   });
 
@@ -52,10 +55,10 @@ test("meets Chrome's installability criteria", async ({ page }) => {
   expect(installabilityErrors).toEqual([]);
 });
 
-test("registers a service worker scoped to /converter/", async ({ page }) => {
+test("registers a service worker scoped to the base path", async ({ page }) => {
   await controlledByServiceWorker(page);
   const scope = await page.evaluate(async () => (await navigator.serviceWorker.ready).scope);
-  expect(new URL(scope).pathname).toBe("/converter/");
+  expect(new URL(scope).pathname).toBe(BASE_PATH);
 });
 
 test("works offline after the first visit", async ({ page, context }) => {

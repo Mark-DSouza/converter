@@ -36,6 +36,10 @@ jobs:
     container:
       image: mcr.microsoft.com/playwright:v${{ needs.playwright-version.outputs.version }}-noble
       options: --ipc=host
+    # The GitHub Pages mirror serves the app from /converter/. The build and
+    # the e2e suite both read it (vite.config.ts, playwright.config.ts).
+    env:
+      BASE_PATH: /converter/
     steps:
       - uses: actions/checkout@v7
 

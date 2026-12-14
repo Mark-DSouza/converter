@@ -19,6 +19,7 @@ The full e2e suite is about 470 tests across four projects (phone and desktop, l
 - **After updating baselines, review the changed PNGs** (`git status --short e2e/__screenshots__`). Each one should be explained by your change. The full run before the PR, and CI after it, confirm they hold, so a second verification run adds nothing.
 - **Iterate on a desktop project.** The phone projects are about 30% slower. Run all four once the spec passes on one.
 - **Use the default worker count.** Pass `--workers=2` only when another e2e run is going on the machine at the same time, for example from parallel worktrees.
+- **The app is built and tested at the base path in `BASE_PATH`**, which defaults to `/` (the canonical Cloudflare host). CI builds and tests with `BASE_PATH=/converter/` for the GitHub Pages mirror. To reproduce a failure on that path locally, run `BASE_PATH=/converter/ ./scripts/e2e-docker.sh`.
 - **One e2e run per checkout at a time.** Two runs in the same checkout overwrite each other's `test-results` and fail. Parallel runs from separate worktrees are fine.
 
 ## Writing e2e tests
