@@ -126,3 +126,40 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+
+  deploy-cloudflare:
+    name: Deploy to Cloudflare
+    # Like the Pages deploy, waits for both test rows. The two deploy jobs
+    # don't depend on each other, so a failure at one host doesn't block the
+    # other.
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: cloudflare
+      url: https://converter.markdsouza.dev/
+    # Deploys queue; one never cancels another that is half-finished.
+    concurrency:
+      group: cloudflare
+      cancel-in-progress: false
+    steps:
+      # For wrangler.jsonc and the lockfile's pinned Wrangler.
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci --no-audit --no-fund
+
+      # Exactly the build the cloudflare row tested, not a fresh one.
+      - uses: actions/download-artifact@v8
+        with:
+          name: cloudflare-dist
+          path: dist
+
+      - name: Deploy
+        run: npx wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
