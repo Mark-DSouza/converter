@@ -6,6 +6,10 @@
 	// Not a secret: it only says which account the API token deploys to. Kept
 	// here so the CI deploy needs nothing but the CLOUDFLARE_API_TOKEN secret.
 	"account_id": "fee577f8105d8199331ff58b53241f32",
+	// Pins the Workers runtime behaviour this deploy is checked against:
+	// Cloudflare applies no behaviour change dated after it. Bumping it is a
+	// deliberate change, made after reading Cloudflare's compatibility-dates
+	// changelog, not a routine refresh.
 	"compatibility_date": "2026-12-14",
 	// Only converter.markdsouza.dev (and the GitHub Pages mirror) serves the
 	// app. These must live here, not just in the dashboard: every
