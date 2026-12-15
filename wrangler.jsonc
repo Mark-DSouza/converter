@@ -1,0 +1,41 @@
+{
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	// `name` must stay "converter": that is the live worker. Any other value
+	// makes `wrangler deploy` create a second worker instead of updating it.
+	"name": "converter",
+	// Not a secret: it only says which account the API token deploys to. Kept
+	// here so the CI deploy needs nothing but the CLOUDFLARE_API_TOKEN secret.
+	"account_id": "fee577f8105d8199331ff58b53241f32",
+	// Pins the Workers runtime behaviour this deploy is checked against:
+	// Cloudflare applies no behaviour change dated after it. Bumping it is a
+	// deliberate change, made after reading Cloudflare's compatibility-dates
+	// changelog, not a routine refresh.
+	"compatibility_date": "2026-12-14",
+	// Only converter.markdsouza.dev (and the GitHub Pages mirror) serves the
+	// app. These must live here, not just in the dashboard: every
+	// `wrangler deploy` applies this file, and both default to on. The
+	// portfolio worker's workers.dev URL was switched off in the dashboard and
+	// silently came back with a later deploy.
+	"workers_dev": false,
+	"preview_urls": false,
+	// A custom domain, not a zone route: the deploy creates the DNS record and
+	// certificate itself, so there is nothing to set up by hand in the
+	// markdsouza.dev zone. The portfolio worker serves only the apex, so the
+	// two don't overlap.
+	"routes": [
+		{
+			"pattern": "converter.markdsouza.dev",
+			"custom_domain": true
+		}
+	],
+	// Assets-only: no `main`, no Worker script. The app is fully static, and
+	// Cloudflare's default caching (max-age=0, must-revalidate, with ETags) is
+	// safe for the service worker's update flow, so there is no _headers file.
+	"assets": {
+		// The `vite build` output at BASE_PATH=/. CI deploys the cloudflare
+		// test row's tested dist here, not a fresh build.
+		"directory": "./dist",
+		// A mistyped or stale link lands on the app instead of an empty 404.
+		"not_found_handling": "single-page-application"
+	}
+}

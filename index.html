@@ -6,6 +6,12 @@
     <meta name="color-scheme" content="light dark" />
     <meta name="description" content="Quick weight, height, BMI, distance and pace conversions." />
     <title>Converter</title>
+    <!-- The Cloudflare host is canonical; the GitHub Pages copy is a mirror. Fixed, not
+         derived from BASE_PATH, so both builds point at the same URL. The domain also
+         appears in wrangler.jsonc (the route pattern), .github/workflows/ci.yml (the
+         deploy environment URL and a comment), the BASE comment in vite.config.ts and
+         the canonical test in e2e/pwa.spec.ts: change them together. -->
+    <link rel="canonical" href="https://converter.markdsouza.dev/" />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />

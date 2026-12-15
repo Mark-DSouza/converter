@@ -1,5 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 
+/** Where the build under test is served: the path of Playwright's baseURL (set in playwright.config.ts). */
+const basePathOf = (baseURL: string | undefined) => new URL(baseURL!).pathname;
+
 /** Waits until a service worker controls the page (first load installs it; a reload hands control over). */
 async function controlledByServiceWorker(page: Page) {
   await page.goto("./");
@@ -8,7 +11,7 @@ async function controlledByServiceWorker(page: Page) {
   await expect.poll(() => page.evaluate(() => navigator.serviceWorker.controller !== null)).toBe(true);
 }
 
-test("serves a web app manifest under /converter/ with installable icons", async ({ page, request }) => {
+test("serves a web app manifest scoped to the base path with installable icons", async ({ page, request, baseURL }) => {
   await page.goto("./");
   const href = await page.locator('link[rel="manifest"]').getAttribute("href");
   expect(href).toBeTruthy();
@@ -20,8 +23,8 @@ test("serves a web app manifest under /converter/ with installable icons", async
   expect(manifest).toMatchObject({
     name: "Converter",
     short_name: "Converter",
-    start_url: "/converter/",
-    scope: "/converter/",
+    start_url: basePathOf(baseURL),
+    scope: basePathOf(baseURL),
     display: "standalone",
   });
 
@@ -52,10 +55,10 @@ test("meets Chrome's installability criteria", async ({ page }) => {
   expect(installabilityErrors).toEqual([]);
 });
 
-test("registers a service worker scoped to /converter/", async ({ page }) => {
+test("registers a service worker scoped to the base path", async ({ page, baseURL }) => {
   await controlledByServiceWorker(page);
   const scope = await page.evaluate(async () => (await navigator.serviceWorker.ready).scope);
-  expect(new URL(scope).pathname).toBe("/converter/");
+  expect(new URL(scope).pathname).toBe(basePathOf(baseURL));
 });
 
 test("works offline after the first visit", async ({ page, context }) => {
@@ -87,4 +90,11 @@ test("stores no user data on the device", async ({ page }) => {
   await page.reload();
   await expect(page.getByRole("region", { name: "Weight" }).getByLabel("Kilograms")).toHaveValue("");
   await expect(page.getByRole("region", { name: "Height" }).getByLabel("Metres")).toHaveValue("");
+});
+
+test("declares converter.markdsouza.dev as the canonical URL", async ({ page }) => {
+  await page.goto("./");
+  const canonical = page.locator('head link[rel="canonical"]');
+  await expect(canonical).toHaveCount(1);
+  await expect(canonical).toHaveAttribute("href", "https://converter.markdsouza.dev/");
 });

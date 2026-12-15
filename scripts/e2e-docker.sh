@@ -2,7 +2,9 @@
 # Run the Playwright suite inside the official Playwright Docker image, so
 # screenshots render identically locally (WSL, macOS, ...) and in CI, which
 # uses the same image. Extra arguments are passed to `playwright test`,
-# e.g. `--update-snapshots` or a test file filter.
+# e.g. `--update-snapshots` or a test file filter. BASE_PATH is passed
+# through, so `BASE_PATH=/converter/ ./scripts/e2e-docker.sh` builds and tests
+# the GitHub Pages variant; unset, it tests the "/" build.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -35,6 +37,7 @@ docker run --rm --init --ipc=host \
   -v converter-node-cache:/opt/node \
   -w /work \
   -e CI \
+  -e BASE_PATH \
   -e HOST_UID="$(id -u)" \
   -e HOST_GID="$(id -g)" \
   -e DEPS_KEY="$DEPS_KEY" \
