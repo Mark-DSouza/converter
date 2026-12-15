@@ -1,7 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const PORT = 4173;
-// The same variable and default as the Vite base in vite.config.ts.
+// The same variable and "/" default as BASE in vite.config.ts: change both
+// together. The e2e specs take the base path from baseURL, not from here.
 const BASE_PATH = process.env.BASE_PATH || "/";
 const BASE_URL = `http://localhost:${PORT}${BASE_PATH}`;
 

@@ -6,8 +6,9 @@ import { VitePWA } from "vite-plugin-pwa";
  * Where the app is served, from BASE_PATH (default "/"). The canonical host,
  * https://converter.markdsouza.dev/, serves it from "/"; the GitHub Pages
  * mirror, https://mark-dsouza.github.io/converter/, builds with
- * BASE_PATH=/converter/. playwright.config.ts reads the same variable and
- * default, so the tests always point at where the build expects to live.
+ * BASE_PATH=/converter/. The "/" default is repeated as BASE_PATH in
+ * playwright.config.ts, so the tests point at where the build expects to
+ * live: change both together.
  */
 const BASE = process.env.BASE_PATH || "/";
 
